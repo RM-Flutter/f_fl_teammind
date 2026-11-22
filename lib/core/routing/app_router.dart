@@ -82,6 +82,10 @@ import 'package:app_test/features/services/views/all_free_services/free_services
 import 'package:app_test/features/services/views/all_free_services/free_service_home_childs/my_cv/views/my_cv_screen.dart';
 import 'package:app_test/features/services/views/all_free_services/free_service_home_childs/personality_test/views/personality_test_screen.dart';
 import 'package:app_test/features/services/views/all_free_services/free_service_home_childs/premium_templates/views/premium_templates_screen.dart';
+import 'package:app_test/features/services/views/all_free_services/free_service_home_childs/wuzzuf/data/models/wuzzuf_job_model.dart';
+import 'package:app_test/features/services/views/all_free_services/free_service_home_childs/wuzzuf/views/wuzzuf_apply_screen.dart';
+import 'package:app_test/features/services/views/all_free_services/free_service_home_childs/wuzzuf/views/wuzzuf_job_details_screen.dart';
+import 'package:app_test/features/services/views/all_free_services/free_service_home_childs/wuzzuf/views/wuzzuf_jobs_screen.dart';
 import 'package:app_test/features/services/views/common_ui/select_template_screen.dart';
 import 'package:app_test/features/services/views/all_free_services/free_service_home_childs/smart_card/views/smart_card_company/smart_card_company_detail_screen.dart';
 import 'package:app_test/features/services/views/all_free_services/free_service_home_childs/smart_card/views/smart_card_profile/smart_card_profile_detail_screen.dart';
@@ -205,6 +209,9 @@ enum AppRoutes {
   selectSmartCardTemplateScreen,
   premiumTemplatesScreen,
   vacationCalcScreen,
+  wuzzufJobsScreen,
+  wuzzufJobDetailsScreen,
+  wuzzufApplyScreen,
   personalityTestScreen,
   aboutTeamMindScreen,
   youtubeVideoScreen,
@@ -323,6 +330,7 @@ GoRouter goRouter(BuildContext context) {
         'select-template',
         'premium-templates',
         'vacation-calc',
+        'wuzzuf-jobs',
         'personality-test',
         'about-team-mind',
       ];
@@ -1765,6 +1773,40 @@ GoRouter goRouter(BuildContext context) {
                     begin: const Offset(1.0, 0.0),
                   );
                 },
+              ),
+              GoRoute(
+                path: 'wuzzuf-jobs',
+                parentNavigatorKey: rootNavigatorKey,
+                name: AppRoutes.wuzzufJobsScreen.name,
+                pageBuilder: (context, state) => MaterialPage(
+                  key: state.pageKey,
+                  child: const WuzzufJobsScreen(),
+                ),
+              ),
+              GoRoute(
+                path: 'wuzzuf-job-details',
+                parentNavigatorKey: rootNavigatorKey,
+                name: AppRoutes.wuzzufJobDetailsScreen.name,
+                pageBuilder: (context, state) {
+                  final job = state.extra is WuzzufJobModel ? state.extra as WuzzufJobModel : null;
+                  final jobId = job?.id ?? int.tryParse(state.uri.queryParameters['id'] ?? '') ?? 0;
+                  return MaterialPage(
+                    key: state.pageKey,
+                    child: WuzzufJobDetailsScreen(jobId: jobId, initialJob: job),
+                  );
+                },
+              ),
+              GoRoute(
+                path: 'wuzzuf-apply',
+                parentNavigatorKey: rootNavigatorKey,
+                name: AppRoutes.wuzzufApplyScreen.name,
+                redirect: (context, state) => state.extra is WuzzufJobModel
+                    ? null
+                    : '/${state.pathParameters['lang'] ?? 'en'}/wuzzuf-jobs',
+                pageBuilder: (context, state) => MaterialPage(
+                  key: state.pageKey,
+                  child: WuzzufApplyScreen(job: state.extra as WuzzufJobModel),
+                ),
               ),
               GoRoute(
                 path: 'vacation-calc',

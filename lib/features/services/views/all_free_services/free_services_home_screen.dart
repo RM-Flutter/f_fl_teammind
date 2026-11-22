@@ -59,6 +59,12 @@ class _FreeServicesHomeScreenState extends State<FreeServicesHomeScreen> {
     // Handle service navigation based on serviceId
     debugPrint('Service tapped: $serviceId');
     switch (serviceId) {
+      case 'wuzzuf_jobs':
+        context.pushNamed(
+          AppRoutes.wuzzufJobsScreen.name,
+          pathParameters: {'lang': context.locale.languageCode},
+        );
+        break;
       case 'my_cv':
         // Navigate to CV screen
         context.pushNamed(

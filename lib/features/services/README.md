@@ -20,6 +20,7 @@ Career tools that **visitors and "personal" accounts** can use without an employ
 | `premium_templates/` | Downloadable premium files and templates, with type filters (`PremiumFilesViewModel`) |
 | `valcation_calc/` | Offline vacation balance calculator |
 | `personality_test/` | Personality test screen |
+| `wuzzuf/` | Jobs board ("CV Hub Plus"): jobs that companies publish from their dashboard, collected on the master domain. Search, filter, open a job and apply with a CV (`/v1/wuzzuf/...`). Needs login. See [wuzzuf/README.md](views/all_free_services/free_service_home_childs/wuzzuf/README.md). |
 | `get_team_mind_system/` | "About Team Mind" marketing page (`rm_page/v1/show`) with a YouTube player and contact |
 
 ## Wide screens

@@ -20,6 +20,12 @@ class ServicesGridWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<Widget> items = [
+      ServiceCard(
+        title: AppStrings.wuzzufJobs.tr(),
+        icon: Icons.work_history_outlined,
+        iconColor: Color(AppColors.buttons),
+        onTap: () => onServiceTap?.call('wuzzuf_jobs'),
+      ),
       if (PackageHelper.hasPackage('cv-hub'))
         ServiceCard(
           title: AppStrings.myCV.tr(),
