@@ -8,10 +8,14 @@ import '../../constants/app_sizes.dart';
 
 class ExpandableFab extends StatefulWidget {
   const ExpandableFab(
-      {super.key, required this.children, required this.distance});
+      {super.key, required this.children, required this.distance, this.onBeforeOpen});
 
   final List<Widget> children;
   final double distance;
+
+  /// Runs when the closed button is tapped. The buttons open only when it returns true
+  /// (e.g. a "for myself / on behalf" choice that may do something else instead).
+  final Future<bool> Function()? onBeforeOpen;
 
   @override
   ExpandableFabState createState() => ExpandableFabState();
@@ -47,6 +51,14 @@ class ExpandableFabState extends State<ExpandableFab>
         _controller.reverse();
       }
     });
+  }
+
+  Future<void> _onMainPressed() async {
+    if (!_open && widget.onBeforeOpen != null) {
+      final open = await widget.onBeforeOpen!();
+      if (!open || !mounted) return;
+    }
+    _toggle();
   }
 
   @override
@@ -107,7 +119,7 @@ class ExpandableFabState extends State<ExpandableFab>
         child: FloatingActionButton(
           heroTag: 'expandable_fab_main',
           backgroundColor: Color(AppColors.buttons),
-          onPressed: _toggle,
+          onPressed: _onMainPressed,
           child: Center(
             child: Image.asset(
               AppImages.fingetprintFloatingActionButtonIcon,

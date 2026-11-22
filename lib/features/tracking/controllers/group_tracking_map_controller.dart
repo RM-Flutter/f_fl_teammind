@@ -90,6 +90,7 @@ class GroupTrackingMapController extends ChangeNotifier {
             total: live.data!.total,
             page: live.data!.page,
             itemsCount: live.data!.itemsCount,
+            date: history.data!.date,
           );
         }
         error = live.success ? history.message : live.message;

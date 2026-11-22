@@ -21,14 +21,24 @@ import 'proxy_request_form_screen.dart';
 import 'widgets/proxy_employee_picker_sheet.dart';
 import 'widgets/proxy_request_card_widget.dart';
 
-/// "On Behalf of Employees" (route `proxyActions`): the actions this manager may take for their
-/// employees (each one only when its `proxy_actions` switch is on) and "My Proxy Requests", the
-/// leaves already created on someone's behalf (edit while still waiting, when allowed).
+/// "On Behalf of Employees" (route `proxyActions`). Requests and attendance are kept apart, so the
+/// screen opens in one [mode]:
+/// - `leave` (from the "+" sheet or Team Requests): "Leave on Behalf" and "My Proxy Requests", the
+///   leaves already created on someone's behalf (edit while still waiting, when allowed).
+/// - `attendance` (from the fingerprint button or Team Fingerprint): "Attendance on Behalf" only.
+/// - null: both (kept for old links).
+/// Each action shows only when its `proxy_actions` switch is on.
 class ProxyHubScreen extends StatefulWidget {
-  /// Opened from the "+" sheet: `leave` starts a leave on behalf, `attendance` a punch on behalf.
+  static const String modeLeave = 'leave';
+  static const String modeAttendance = 'attendance';
+
+  /// `leave`, `attendance`, or null for both.
+  final String? mode;
+
+  /// `leave` starts a leave on behalf at once, `attendance` a punch on behalf.
   final String? autoStart;
 
-  const ProxyHubScreen({super.key, this.autoStart});
+  const ProxyHubScreen({super.key, this.mode, this.autoStart});
 
   @override
   State<ProxyHubScreen> createState() => _ProxyHubScreenState();
@@ -37,7 +47,17 @@ class ProxyHubScreen extends StatefulWidget {
 class _ProxyHubScreenState extends State<ProxyHubScreen> {
   final ProxyRequestsController _controller = ProxyRequestsController();
 
-  bool get _showRequests => ProxyActionsService.canCreateLeave || ProxyActionsService.canEditLeave;
+  bool get _leaveMode => widget.mode != ProxyHubScreen.modeAttendance;
+  bool get _attendanceMode => widget.mode != ProxyHubScreen.modeLeave;
+
+  bool get _showRequests =>
+      _leaveMode && (ProxyActionsService.canCreateLeave || ProxyActionsService.canEditLeave);
+
+  String get _title => switch (widget.mode) {
+        ProxyHubScreen.modeLeave => 'proxy_requests_title'.tr(),
+        ProxyHubScreen.modeAttendance => 'proxy_attendance'.tr(),
+        _ => 'proxy_title'.tr(),
+      };
 
   @override
   void initState() {
@@ -45,9 +65,9 @@ class _ProxyHubScreenState extends State<ProxyHubScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (_showRequests) _controller.refresh(context);
-      if (widget.autoStart == 'leave' && ProxyActionsService.canCreateLeave) {
+      if (widget.autoStart == 'leave' && _leaveMode && ProxyActionsService.canCreateLeave) {
         _newRequest();
-      } else if (widget.autoStart == 'attendance' && ProxyActionsService.canAttendance) {
+      } else if (widget.autoStart == 'attendance' && _attendanceMode && ProxyActionsService.canAttendance) {
         ProxyAttendanceController.start(context);
       }
     });
@@ -79,14 +99,14 @@ class _ProxyHubScreenState extends State<ProxyHubScreen> {
   @override
   Widget build(BuildContext context) {
     final actions = <Widget>[
-      if (ProxyActionsService.canAttendance)
+      if (_attendanceMode && ProxyActionsService.canAttendance)
         AppShortcutCard(
           icon: Icons.fingerprint_rounded,
           title: 'proxy_attendance'.tr(),
           subtitle: 'proxy_attendance_hint'.tr(),
           onTap: () => ProxyAttendanceController.start(context),
         ),
-      if (ProxyActionsService.canCreateLeave)
+      if (_leaveMode && ProxyActionsService.canCreateLeave)
         AppShortcutCard(
           icon: Icons.event_available_rounded,
           title: 'proxy_new_request'.tr(),
@@ -99,7 +119,7 @@ class _ProxyHubScreenState extends State<ProxyHubScreen> {
       value: _controller,
       child: TemplatePage(
         pageContext: context,
-        title: 'proxy_title'.tr(),
+        title: _title,
         routeName: AppRoutes.proxyActions.name,
         backgroundColor: Color(AppColors.background),
         body: Consumer<ProxyRequestsController>(

@@ -21,6 +21,9 @@ import 'package:app_test/core/models/settings/user_settings.model.dart';
 import 'package:app_test/core/routing/app_router.dart';
 import 'package:app_test/core/utils/placeholder_no_existing_screen/no_existing_placeholder_screen.dart';
 import 'package:app_test/core/constants/app_design.dart';
+import 'package:app_test/core/services/app_theme_service.dart';
+import 'package:app_test/core/services/proxy_actions_service.dart';
+import 'package:app_test/features/proxy_actions/controllers/proxy_attendance_controller.dart';
 
 class TeamFingerprintScreen extends StatefulWidget {
   final String? empId;
@@ -57,6 +60,19 @@ class _TeamFingerprintScreenState extends State<TeamFingerprintScreen> {
       child: TemplatePage(
           pageContext: context,
           title: AppStrings.teamFingerprint.tr(),
+          // Punch on behalf of an employee (proxy_actions.attendance).
+          floatingActionButton: ProxyActionsService.canAttendance
+              ? FloatingActionButton(
+                  heroTag: 'team_fingerprint_proxy',
+                  onPressed: () => ProxyAttendanceController.start(context),
+                  backgroundColor: Color(AppColors.buttons),
+                  tooltip: 'proxy_attendance'.tr(),
+                  child: Icon(
+                    Icons.fingerprint_rounded,
+                    color: AppThemeService.colorPalette.fabIconColor.color,
+                  ),
+                )
+              : null,
           onRefresh: () async => await viewModel.getEmployees(context: context),
           body: Center(
             child: ConstrainedBox(

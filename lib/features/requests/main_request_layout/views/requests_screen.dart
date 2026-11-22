@@ -37,6 +37,7 @@ import 'package:app_test/core/widgets/approvable_card_widget.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'widgets/loading_appbar_loading_widget.dart';
+import 'package:app_test/core/widgets/main_app_fab_widget/widgets/add_actions_sheet.dart';
 import 'package:app_test/core/constants/app_design.dart';
 
 class RequestsScreen extends StatefulWidget {
@@ -216,11 +217,15 @@ class _RequestsScreenState extends State<RequestsScreen> {
                 FloatingActionButton(
                   heroTag: 'requests_add',
                   onPressed: () async {
-                    final result = await context.pushNamed(AppRoutes.addRequest.name, pathParameters: {
-                      'type': 'mine',
-                      'lang': context.locale.languageCode
-                    });
-                    
+                    // Team requests: "a request for me" or "a leave on behalf of an employee"
+                    // (proxy_actions.leave_create); otherwise straight to "add request".
+                    final result = widget.requestsType == GetRequestsTypes.myTeam
+                        ? await AddActionsSheet.onPlusPressed(context)
+                        : await context.pushNamed(AppRoutes.addRequest.name, pathParameters: {
+                            'type': 'mine',
+                            'lang': context.locale.languageCode
+                          });
+
                     if (result == true) {
                       final reqId = CacheHelper.getString("reqId");
                       final empId = CacheHelper.getString("empId");

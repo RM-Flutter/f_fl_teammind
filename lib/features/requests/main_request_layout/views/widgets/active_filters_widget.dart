@@ -35,8 +35,10 @@ class ActiveFiltersWidget extends StatelessWidget {
     final empId = CacheHelper.getString("empId");
     final from = CacheHelper.getString("from");
     final to = CacheHelper.getString("to");
+    final tracking = CacheHelper.getString("trackingFilter");
 
-    return (reqId != null && reqId.isNotEmpty) ||
+    return (tracking != null && tracking.isNotEmpty) ||
+        (reqId != null && reqId.isNotEmpty) ||
         (status != null && status.isNotEmpty) ||
         (depId != null && depId.isNotEmpty) ||
         (empId != null && empId.isNotEmpty) ||
@@ -139,6 +141,20 @@ class ActiveFiltersWidget extends StatelessWidget {
       filters.add({
         'key': 'to',
         'label': '${AppStrings.to.tr()}: $formattedDate',
+      });
+    }
+
+    // Tracking Filter (request-linked tracking): with / without / required missing
+    final tracking = CacheHelper.getString("trackingFilter")?.toString();
+    const trackingLabels = {
+      'with_tracking': 'tracking_filter_with',
+      'without_tracking': 'tracking_filter_without',
+      'missing_required': 'tracking_filter_missing_required',
+    };
+    if (tracking != null && trackingLabels.containsKey(tracking)) {
+      filters.add({
+        'key': 'trackingFilter',
+        'label': '${'tracking_filter'.tr()}: ${trackingLabels[tracking]!.tr()}',
       });
     }
 

@@ -45,3 +45,4 @@ Screens are registered in `lib/core/routing/app_router.dart`. Most features read
 | [pages](pages/README.md) | Generic list, detail and page screens for server-defined content types |
 | [services](services/README.md) | Free services (also open to visitors): CV builder, smart card, templates, vacation calculator, personality test |
 | [tracking](tracking/README.md) | Request-linked location tracking: the request's Tracking tab (start / stop, key points, route map), background recording and upload, and the team group map |
+| [proxy_actions](proxy_actions/README.md) | Acting on behalf of employees (`proxy_actions` from `start_app`): leaves on behalf (from "+" / Team Requests) and attendance on behalf (from the fingerprint button / Team Fingerprint) |

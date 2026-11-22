@@ -94,6 +94,8 @@ class _SearchFilterWidgetState extends State<SearchFilterWidget> {
   void _loadSavedFilters(BuildContext context, AddNewRequestController viewModels, FilterController viewModel) {
     if (_filtersLoaded) return;
     _filtersLoaded = true;
+    // The chip row can remove the tracking filter, so read it again every time the sheet opens.
+    _trackingFilter = _validTracking(CacheHelper.getString("trackingFilter"));
 
     // Load saved request type
     final savedReqId = CacheHelper.getString("reqId");

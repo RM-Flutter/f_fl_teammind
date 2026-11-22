@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart' show BuildContext, DateUtils, debugPrint;
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:app_test/core/constants/app_constants.dart';
+import 'package:app_test/core/routing/app_router.dart' show rootNavigatorKey;
 import 'package:app_test/core/services/backend_services/api_service/dio_api_service/dio_api_service.dart';
 import 'package:app_test/core/services/backend_services/api_service/dio_api_service/shared.dart';
 import 'package:app_test/core/services/notification_service/local_notification_service.dart';
@@ -41,14 +41,17 @@ abstract class CheckInScheduler {
 
   static bool _running = false;
 
-  /// Web: the reminders are timers that die with the page, so the first run of each page
-  /// load ignores the saved throttle and signature and schedules again.
-  static bool _ranThisPage = false;
+  /// The first run of every app launch (every page load on the web) ignores the saved
+  /// throttle and signature and schedules again. The pending reminders can be gone while
+  /// the saved signature says nothing changed: a force stop (MIUI does one when the app
+  /// is swiped away), a reinstall that restored SharedPreferences from backup, and on the
+  /// web the timers die with the page.
+  static bool _ranThisLaunch = false;
 
   /// On logout: cancels the pending reminders (they belong to the old account) and forgets
   /// the last run, so the next login schedules again right away.
   static Future<void> clear() async {
-    _ranThisPage = false;
+    _ranThisLaunch = false;
     try {
       await LocalNotificationService.cancelAllPending();
       final prefs = await SharedPreferences.getInstance();
@@ -280,10 +283,14 @@ abstract class CheckInScheduler {
   /// GET returning the response body, or null on any failure.
   static Future<Map<String, dynamic>?> _get(
       BuildContext context, String url, Map<String, dynamic> query) async {
+    // The first run comes from the splash (HomeController.prefetchHome), whose context is
+    // gone once the splash moves on; fall back to the root navigator's context then.
+    final ctx = context.mounted ? context : rootNavigatorKey.currentContext;
+    if (ctx == null) return null;
     try {
       final res = await DioApiService().get<Map<String, dynamic>>(
         url,
-        context: context,
+        context: ctx,
         dataKey: '',
         allData: true,
         queryParameters: query,
@@ -358,14 +365,14 @@ abstract class CheckInScheduler {
     // Throttle the API calls: at most every [_minInterval], unless the cached
     // settings (US1/US2) or the day changed.
     final inputs = '${_day(today)}|${CacheHelper.getString('US1')}|${CacheHelper.getString('US2')}'.hashCode;
-    final freshPage = kIsWeb && !_ranThisPage;
-    final last = freshPage ? null : prefs.getString(_lastRunKey)?.split('|');
+    final freshLaunch = !_ranThisLaunch;
+    final last = freshLaunch ? null : prefs.getString(_lastRunKey)?.split('|');
     if (last != null && last.length == 2 && last[0] == '$inputs') {
       final at = DateTime.tryParse(last[1]);
       if (at != null && now.difference(at) < _minInterval) {
         // No full run yet, but a punch from another device or by a manager (proxy)
         // must still drop today's reminder: check today's punches on the server.
-        if (_isCheckInActive(_readCache('US1')) && context.mounted) {
+        if (_isCheckInActive(_readCache('US1'))) {
           final server = await _serverPunchesToday(context, today);
           if (server != null && server > _localPunchesToday(prefs, today)) {
             await _applyPunches(prefs, today, server);
@@ -390,18 +397,18 @@ abstract class CheckInScheduler {
     if (active) {
       // Main source: the backend's off days for this month. The local
       // calculation and approved leaves cover the days after month end too.
-      final backendOff = context.mounted ? await _backendOffDays(context) : null;
+      final backendOff = await _backendOffDays(context);
       if (backendOff == null) complete = false;
       offDays.addAll(backendOff ?? const {});
 
-      final leaves = context.mounted ? await _approvedLeaveDays(context, today, lastDay) : null;
+      final leaves = await _approvedLeaveDays(context, today, lastDay);
       if (leaves == null) complete = false;
       offDays.addAll(leaves ?? const {});
 
       final type = worktime['working_hours_type']?.toString();
       final needsProfile = type == 'shifts' ||
           (worktime['working_hours_from'] == null && worktime['working_hours_from_start'] == null);
-      if (needsProfile && context.mounted) {
+      if (needsProfile) {
         profile = await _ownProfile(context, us1);
         if (profile == null) complete = false;
         if (profile?['working_hours'] is Map) {
@@ -450,7 +457,7 @@ abstract class CheckInScheduler {
 
     // Already punched today: no check-in reminder today, and none for check-out after 2 punches.
     var punchesToday = _localPunchesToday(prefs, today);
-    if (active && reminders[_day(today)] != null && context.mounted) {
+    if (active && reminders[_day(today)] != null) {
       final server = await _serverPunchesToday(context, today);
       if (server != null && server > punchesToday) punchesToday = server;
     }
@@ -472,7 +479,7 @@ abstract class CheckInScheduler {
     // Even a run with a failed API waits [_minInterval] before calling again,
     // so a missing endpoint isn't hit on every home load.
     await prefs.setString(_lastRunKey, '$inputs|${now.toIso8601String()}');
-    if (!freshPage && prefs.getString(_signatureKey) == signature) return;
+    if (!freshLaunch && prefs.getString(_signatureKey) == signature) return;
 
     // Only this scheduler schedules notifications, so clear every pending one
     // (also removes ids 1..N left by the old monthly scheduler) but keep the
@@ -524,7 +531,7 @@ abstract class CheckInScheduler {
     }
 
     if (complete) await prefs.setString(_signatureKey, signature);
-    _ranThisPage = true;
+    _ranThisLaunch = true;
     debugPrint('CheckInScheduler: scheduled $count notifications (active=$active, exact=$exact).');
   }
 }

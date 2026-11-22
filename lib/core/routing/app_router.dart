@@ -1210,6 +1210,9 @@ GoRouter goRouter(BuildContext context) {
                   return AppRouterTransitions.slideTransition(
                     key: state.pageKey,
                     child: ProxyHubScreen(
+                      mode: state.extra is Map
+                          ? (state.extra as Map)['mode']?.toString()
+                          : null,
                       autoStart: state.extra is Map
                           ? (state.extra as Map)['autoStart']?.toString()
                           : null,

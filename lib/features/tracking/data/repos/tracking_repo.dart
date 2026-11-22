@@ -108,6 +108,7 @@ abstract class TrackingRepo {
         total: int.tryParse(b['total']?.toString() ?? '') ?? 0,
         page: int.tryParse(b['page']?.toString() ?? '') ?? 1,
         itemsCount: int.tryParse(b['itemsCount']?.toString() ?? '') ?? 10,
+        date: DateTime.tryParse(b['date']?.toString() ?? ''),
       );
 
   /// Screen 4, "Live": last place, state and age of the last update per employee.

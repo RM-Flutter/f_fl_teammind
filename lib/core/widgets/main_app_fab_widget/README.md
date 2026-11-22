@@ -6,6 +6,9 @@ The fingerprint (punch in/out) button in the middle of the bottom bar, plus ever
 |---|---|
 | `main_app_fab.widget.dart` | `MainAppFabWidget`. It reads `US1` (`UserSettingsModel`) to find the **fingerprint methods allowed** for this user (only `allowedFingerprintTypes`, the backend type => true/false map). It shows a single action, or a chooser when several methods are allowed. |
 | `main_app_fab.service.dart` | `MainAppFabService`: the punch flow (below) |
+| `widgets/fab_choice_sheet.dart` | `FabChoiceSheet`: the small "for myself / on behalf" bottom sheet both floating buttons use |
+| `widgets/attendance_actions_sheet.dart` | `AttendanceActionsSheet`: with `proxy_actions.attendance`, the fingerprint button first asks "My Attendance" (opens the punch methods, through `ExpandableFab.onBeforeOpen`) or "Attendance on Behalf" (opens `proxyActions` in `attendance` mode). Without own methods it goes straight to on behalf |
+| `widgets/add_actions_sheet.dart` | `AddActionsSheet`: with `proxy_actions.leave_create`, the "+" button asks "New Request" or "Leave on Behalf" (opens `proxyActions` in `leave` mode). Also used by the Team Requests "+" button |
 | `widgets/liveness_challenge_camera_widget.dart` | Camera screen that asks for random liveness challenges (blink an eye, close both eyes, tilt or turn the head, smile) and checks them with ML Kit face detection |
 | `widgets/qrcode_Scanner_view_widget.dart` | QR scanner for `fp_scan` |
 | `tflite_wrapper.dart`, `tflite_flutter_mobile.dart`, `tflite_flutter_stub.dart` | Conditional import, so TFLite is only loaded on mobile |
@@ -31,6 +34,6 @@ The fingerprint (punch in/out) button in the middle of the bottom bar, plus ever
    - the face image is uploaded only when `fingerprintUploadFaceImageToBackend` is on
 7. **Submit** through `FingerprintService.addXxxFingerprint(...)` (`rm_fingerprint/v1/add_fingerprint(s)`). The request carries the device id, coordinates, the note report (liveness results, optional failures) and any files.
 8. **Offline**: when there is no connection the punch is cached (`_cacheFingerprint` → SharedPreferences `fingerPrints`, with files converted by `filePickerResultToCacheableMap`). It is uploaded later (`FingerprintService.uploadFingerprintsInOnlineMood`) and is visible on the offline screen.
-9. **Result**: a success or failure alert. When `fpScanSteps` is on, a step-by-step report dialog is also shown.
+9. **Result**: a success or failure alert. When `fpScanSteps` is on, a step-by-step report dialog is also shown. On success (online or saved offline) `CheckInScheduler.onPunch()` cancels today's attendance reminder.
 
 Native root and jailbreak detection uses the method channel `com.rightminddev.rmemp/secure`, implemented in the Android and iOS host code.

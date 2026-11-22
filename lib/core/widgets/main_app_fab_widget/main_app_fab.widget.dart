@@ -14,7 +14,9 @@ import '../custom_floating_action_button.widget.dart';
 import '../../constants/app_images.dart';
 import '../../constants/app_sizes.dart';
 import 'main_app_fab.service.dart';
+import '../../services/proxy_actions_service.dart';
 import 'widgets/add_actions_sheet.dart';
+import 'widgets/attendance_actions_sheet.dart';
 
 class MainAppFabWidget extends StatelessWidget {
   bool? requests = false;
@@ -102,8 +104,9 @@ class MainAppFabWidget extends StatelessWidget {
     return Stack(
       alignment: Alignment.bottomRight,
       children: [
+        // Shown for my own punch methods, or for punching on behalf of employees (proxy_actions).
         if (PackageHelper.hasPackage('fingerprint-sys') &&
-            avFingerprints.isNotEmpty)
+            (avFingerprints.isNotEmpty || ProxyActionsService.canAttendance))
           Container(
             margin: EdgeInsets.only(
                 bottom: (viewRequest == true &&
@@ -111,6 +114,11 @@ class MainAppFabWidget extends StatelessWidget {
                     ? AppSizes.s75
                     : 35),
             child: ExpandableFab(
+                // With proxy_actions.attendance: first choose "for myself" or "on behalf".
+                onBeforeOpen: ProxyActionsService.canAttendance
+                    ? () => AttendanceActionsSheet.beforeOpen(context,
+                        hasOwnMethods: avFingerprints.isNotEmpty)
+                    : null,
                 distance: (avFingerprints.length < 4)
                     ? AppSizes.s30 * 4
                     : AppSizes.s30 * avFingerprints.length,
@@ -133,7 +141,7 @@ class MainAppFabWidget extends StatelessWidget {
        if(viewRequest == true && PackageHelper.hasPackage('emp-requests')) Positioned(
           child: CustomFloatingActionButton(
             iconPath: AppImages.addFloatingActionButtonIcon,
-            // A request for me, or (with proxy_actions) a leave / punch on behalf of an employee.
+            // A request for me, or (with proxy_actions.leave_create) a leave on behalf of an employee.
             onPressed: () => AddActionsSheet.onPlusPressed(context),
             tagSuffix: 'add',
             height: AppSizes.s16,

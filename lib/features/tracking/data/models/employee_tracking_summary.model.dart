@@ -24,8 +24,12 @@ class EmployeeTrackingSummaryModel {
   final int? sessionId;
   final TrackingPointModel? lastPoint;
 
-  /// History sessions with their path (`path` + `main_points` flags) in `points`.
+  /// History sessions with their route in `points` (`path`, plus the start / end and manual
+  /// markers of `main_points`), for the map.
   final List<TrackingSessionModel> sessions;
+
+  /// History `main_points` (start / end / manual with label), in time order: the key points log.
+  final List<TrackingPointModel> mainPoints;
 
   const EmployeeTrackingSummaryModel({
     required this.employeeId,
@@ -40,7 +44,11 @@ class EmployeeTrackingSummaryModel {
     this.sessionId,
     this.lastPoint,
     this.sessions = const [],
+    this.mainPoints = const [],
   });
+
+  /// The sessions with only their key points (`main_points`), for [TrackingKeyPointsTimeline].
+  List<TrackingSessionModel> get keyPointSessions => TrackingSessionModel.attachPoints(sessions, mainPoints);
 
   /// Presence for the badge. On a picked day there is no live state, so it comes from the
   /// sessions (API doc: "اعرض حالة الجلسات من sessions[].status").
@@ -85,6 +93,7 @@ class EmployeeTrackingSummaryModel {
         sessionId: sessionId,
         lastPoint: lastPoint,
         sessions: history.sessions,
+        mainPoints: history.mainPoints,
       );
 
   static Map<String, dynamic> _map(dynamic v) => v is Map ? Map<String, dynamic>.from(v) : {};
@@ -100,12 +109,17 @@ class EmployeeTrackingSummaryModel {
         .whereType<Map>()
         .map((p) => TrackingPointModel.fromJson(Map<String, dynamic>.from(p)))
         .toList();
-    // Start / end markers come from main_points (the path has only auto / manual).
-    final markers = (json['main_points'] as List? ?? const [])
+    final mainPoints = (json['main_points'] as List? ?? const [])
         .whereType<Map>()
         .map((p) => TrackingPointModel.fromJson(Map<String, dynamic>.from(p)))
-        .where((p) => p.isStartPoint || p.isEndPoint)
-        .toList();
+        .toList()
+      ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
+    // Map markers: start / end always come from main_points (the path has only auto / manual);
+    // a manual point is added only when the path does not already have it.
+    final markers = mainPoints.where((m) =>
+        m.isStartPoint ||
+        m.isEndPoint ||
+        !path.any((p) => p.isManual && p.sessionId == m.sessionId && p.recordedAt == m.recordedAt));
     int? i(dynamic v) => int.tryParse(v?.toString() ?? '');
     return EmployeeTrackingSummaryModel(
       employeeId: i(employee['id']) ?? 0,
@@ -120,6 +134,7 @@ class EmployeeTrackingSummaryModel {
       sessionId: i(json['session_id']),
       lastPoint: lp.isEmpty ? null : TrackingPointModel.fromJson(lp),
       sessions: TrackingSessionModel.attachPoints(sessions, [...path, ...markers]),
+      mainPoints: mainPoints,
     );
   }
 }
@@ -131,11 +146,15 @@ class TrackingEmployeesPage {
   final int page;
   final int itemsCount;
 
+  /// `history` only: the day the server shows (`date`, YYYY-MM-DD).
+  final DateTime? date;
+
   const TrackingEmployeesPage({
     this.employees = const [],
     this.total = 0,
     this.page = 1,
     this.itemsCount = 10,
+    this.date,
   });
 
   int get pages => total == 0 ? 1 : (total / (itemsCount == 0 ? 10 : itemsCount)).ceil();

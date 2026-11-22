@@ -183,8 +183,6 @@ flutter:
     - assets/images/home_images/
     - assets/images/home_images/bottom_bar_images/
     - assets/images/home_images/floating_actions_buttons_images/
-    - assets/images/home_images/appbar_images/
-    - assets/images/notifications_images/
     - assets/images/profiles_images/
     - assets/images/company_info_images/
     - assets/images/reward_penalties_images/

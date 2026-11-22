@@ -16,8 +16,6 @@ abstract class AppImages {
       '$_baseImagesDirectory/login_images';
   static const String _homeImagesDirectory =
       '$_baseImagesDirectory/home_images';
-  static const String _notificationsImagesDirectory =
-      '$_baseImagesDirectory/notifications_images';
   static const String _profilesImagesDirectory =
       '$_baseImagesDirectory/profiles_images';
   static const String _companyInfoImagesDirectory =
@@ -52,8 +50,6 @@ abstract class AppImages {
   // splash screen images
   static const String splashScreenBackground =
       '$_splashImagesDirectory/splash_screen_background.png';
-  static const String splashScreenBackgroundWeb =
-      '$_splashImagesDirectory/splash-bg.jpg';
   // onboarding screen images
   static const String onboardingBackground1 =
       '$_onboardingImagesDirectory/onboarding_1.png';
@@ -83,9 +79,6 @@ abstract class AppImages {
     return url;
   }
   // home images
-  // --> App bar images
-  static const String appbarBackground =
-      '$_homeImagesDirectory/appbar_images/appbar_background.png';
   // --> bottom bar images
   static const String homeBottomBarIcon =
       '$_homeImagesDirectory/bottom_bar_images/home.svg';
@@ -104,23 +97,10 @@ abstract class AppImages {
       '$_homeImagesDirectory/floating_actions_buttons_images/add.png';
   /// Texture drawn at 50% opacity over the navy branded headers (home, requests).
   static const String brandedHeaderBackground = 'assets/images/png/home-app-bar.png';
-  // Notifications images
-  static const String notificationGeneral =
-      '$_notificationsImagesDirectory/general.png';
-  static const String notificationEvent =
-      '$_notificationsImagesDirectory/events.png';
-  static const String notificationBirthDay =
-      '$_notificationsImagesDirectory/birthday.png';
-  static const String notificationOffers =
-      '$_notificationsImagesDirectory/offers.png';
-  static const String notificationRules =
-      '$_notificationsImagesDirectory/rules.png';
   // profiles images
   static const String profilePlaceHolder =
       '$_profilesImagesDirectory/placeholder.png';
   static const String profileFilter = '$_profilesImagesDirectory/filter.png';
-  static const String profileBg =
-      '$_profilesImagesDirectory/search-left-tablet 1.png';
 
   // company info images
   static const String companyInfoBackground =

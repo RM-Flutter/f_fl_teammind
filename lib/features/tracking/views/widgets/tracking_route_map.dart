@@ -280,7 +280,7 @@ class _RouteMapPainter extends CustomPainter {
         }
       }
       if (line.showLivePosition && line.points.isNotEmpty) {
-        _livePosition(canvas, proj.toCanvas(line.points.last), line.color, line.liveLabel);
+        _livePosition(canvas, proj.toCanvas(line.points.last), line.color.withValues(alpha: alpha), line.liveLabel);
       }
     }
   }

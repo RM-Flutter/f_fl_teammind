@@ -1,5 +1,7 @@
 import 'package:app_test/core/constants/app_sizes.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -22,6 +24,7 @@ import '../widgets/tracking_key_points_timeline.dart';
 import '../widgets/tracking_map_view_dialog.dart';
 import '../widgets/tracking_metrics.dart';
 import '../widgets/tracking_route_map.dart';
+import '../widgets/tracking_session_card.dart';
 import '../widgets/tracking_status_badge.dart';
 
 /// Group tracking map (API doc screen 4), from More → "Team Tracking".
@@ -81,28 +84,22 @@ class _GroupMapView extends StatelessWidget {
     final selected = c.selected;
     final isLive = c.mode == GroupMapMode.live;
 
-    // Live: one marker per employee at `last_point` (none when null).
-    // Today / a picked day: one line per session, in the employee's colour.
+    // API doc screen 4:
+    // - Live: one marker per employee at `last_point` (none when null).
+    // - Today: the history route (a line per session) and, like Live, the marker at the live
+    //   `last_point`, so both modes show the employee in the same place.
+    // - A picked day: the history route only (no live state).
     List<TrackingRouteLine> linesOf(EmployeeTrackingSummaryModel e) {
       final color = TrackingPalette.colorAt(e.colorIndex);
       final dimmed = selected != null && selected.employeeId != e.employeeId;
       final label = e.name.split(' ').first;
-      if (isLive) {
-        if (e.lastPoint == null) return const [];
-        return [
+      return [
+        if (!isLive)
+          for (final s in e.sessions)
+            TrackingRouteLine(color: color, points: s.points, dimmed: dimmed),
+        if (c.mode != GroupMapMode.date && e.lastPoint != null)
           TrackingRouteLine(
               color: color, points: [e.lastPoint!], showLivePosition: true, liveLabel: label, dimmed: dimmed),
-        ];
-      }
-      return [
-        for (final s in e.sessions)
-          TrackingRouteLine(
-            color: color,
-            points: s.points,
-            showLivePosition: c.mode == GroupMapMode.today && s.isActive,
-            liveLabel: label,
-            dimmed: dimmed,
-          ),
       ];
     }
 
@@ -111,8 +108,11 @@ class _GroupMapView extends StatelessWidget {
     final dateLabel = c.pickedDate == null
         ? 'tracking_pick_day'.tr()
         : DateFormat('d MMM', context.locale.languageCode).format(c.pickedDate!);
-    final from = employees.isEmpty ? 0 : (c.result.page - 1) * c.result.itemsCount + 1;
-    final to = employees.isEmpty ? 0 : from + employees.length - 1;
+    // Range of the page on the server (10 per page), not of what is shown: "only tracking" hides
+    // employees inside the page, so counting the visible ones would give a wrong range.
+    final pageSize = c.result.itemsCount == 0 ? 10 : c.result.itemsCount;
+    final from = c.result.total == 0 ? 0 : (c.page - 1) * pageSize + 1;
+    final to = c.result.total == 0 ? 0 : (c.page * pageSize > c.result.total ? c.result.total : c.page * pageSize);
 
     return TemplatePage(
       pageContext: context,
@@ -212,7 +212,12 @@ class _GroupMapView extends StatelessWidget {
                           ? 'tracking_live_now'.tr()
                           : c.mode == GroupMapMode.today
                               ? 'tracking_history_today'.tr()
-                              : 'tracking_history_of'.tr(namedArgs: {'date': dateLabel}),
+                              : 'tracking_history_of'.tr(namedArgs: {
+                                  // The day the server shows (history `date`), else the picked one.
+                                  'date': c.result.date == null
+                                      ? dateLabel
+                                      : DateFormat('d MMM', context.locale.languageCode).format(c.result.date!),
+                                }),
                       live: isLive,
                     ),
                   ),
@@ -240,7 +245,9 @@ class _GroupMapView extends StatelessWidget {
                   onTap: c.page > 1 && !c.isLoading ? () => c.goToPage(context, c.page - 1) : null,
                 ),
                 const SizedBox(width: AppSpacing.sm),
+                // Always "1 / 3" (current / total); in Arabic the bidi text would show "3 / 1".
                 Text('${c.page} / ${c.pages}',
+                    textDirection: ui.TextDirection.ltr,
                     style: AppStyles.heading(context).copyWith(fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(width: AppSpacing.sm),
                 _PageButton(
@@ -503,7 +510,32 @@ class _EmployeeStatusCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.section),
           AppSectionHeader(title: 'tracking_key_points'.tr()),
           const SizedBox(height: AppSpacing.sectionHeaderGap),
-          TrackingKeyPointsTimeline(sessions: sessions, accent: color, showLeg: sessions.length > 1),
+          TrackingKeyPointsTimeline(
+              sessions: employee.keyPointSessions, accent: color, showLeg: sessions.length > 1),
+          // Each session with its own status (sessions[].status): on a picked day there is no live
+          // state, so this is where the employee's state shows.
+          const SizedBox(height: AppSpacing.section),
+          AppSectionHeader(title: 'tracking_legs_count'.tr(namedArgs: {'n': '${sessions.length}'})),
+          const SizedBox(height: AppSpacing.sectionHeaderGap),
+          if (sessions.isEmpty)
+            AppCard(
+              child: Text('no_tracking_sessions_recorded_yet_for_this'.tr(),
+                  style: AppStyles.greyContent(context).copyWith(fontSize: 12.5)),
+            )
+          else
+            for (var i = 0; i < sessions.length; i++) ...[
+              if (i > 0) const SizedBox(height: AppSpacing.cardGap),
+              TrackingSessionCard(
+                session: sessions[i],
+                sessionIndex: i,
+                onOpenMap: () => TrackingMapViewDialog.show(
+                  context,
+                  title: 'route_for_session'.tr(namedArgs: {'index_1': '${i + 1}'}),
+                  sessions: sessions,
+                  initialSessionId: sessions[i].id,
+                ),
+              ),
+            ],
         ],
       ],
     );
