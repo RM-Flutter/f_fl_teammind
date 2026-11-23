@@ -17,8 +17,14 @@ import 'package:webview_flutter_android/webview_flutter_android.dart'
     as webview_android;
 import 'package:app_test/features/home/controllers/home_controller.dart';
 
+/// The request page of the backend in a WebView (`/frontend/emp-requests/{token}`).
+/// With [proxyPath] it opens the "on behalf of an employee" page instead
+/// (`/frontend/proxy-requests/{token}/{proxyPath}`, e.g. `create/12` or `edit/55`); the page and
+/// its events are the same, but "close" and "request_list" pop back with `true` to the caller.
 class AddRequestScreen extends StatefulWidget {
-  const AddRequestScreen({super.key});
+  final String? proxyPath;
+
+  const AddRequestScreen({super.key, this.proxyPath});
 
   @override
   State<AddRequestScreen> createState() => _AddRequestScreenState();
@@ -40,6 +46,10 @@ class _AddRequestScreenState extends State<AddRequestScreen> {
   /// Returns true if the action was recognised.
   bool _handleAction(String? action) {
     if (!mounted || action == null) return false;
+    if (widget.proxyPath != null && (action == 'close' || action == 'request_list')) {
+      Navigator.of(context).pop(true);
+      return true;
+    }
     if (action == 'close') {
       if (context.canPop()) {
         context.pop(true);
@@ -92,7 +102,9 @@ class _AddRequestScreenState extends State<AddRequestScreen> {
       final token = appConfigService.token;
 
       // Construct the URL
-      final url = "${AppConstants.base}/frontend/emp-requests/$token";
+      final url = widget.proxyPath == null
+          ? "${AppConstants.base}/frontend/emp-requests/$token"
+          : "${AppConstants.base}/frontend/proxy-requests/$token/${widget.proxyPath}";
 
       _controller = WebViewController();
 

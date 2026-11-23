@@ -50,7 +50,10 @@ section and everyone else the manager section, and has `openTrackingRouteMap` (f
 
 Shared widgets: `tracking_route_map.dart` (`TrackingRouteMap`: Google Maps through
 `tracking_google_route_map.dart` when `AppConstants.googleMapsEnabled`, otherwise routes drawn to
-scale with no map tiles), `tracking_map_view_dialog.dart`, `tracking_key_points_timeline.dart`,
+scale with no map tiles on a plain grid, longitude corrected by cos(latitude), direction arrows on
+the line, every recorded point as a ringed dot, start / end / numbered key-point pins whose labels
+move to avoid each other, and a distance scale bar. On Google Maps the line includes start and end,
+recorded points are small circles and key points are titled "1. ...", "2. ..."), `tracking_map_view_dialog.dart`, `tracking_key_points_timeline.dart`,
 `tracking_session_card.dart`, `tracking_metrics.dart`, `tracking_notice_banner.dart`,
 `tracking_choice_chip.dart`, `tracking_status_badge.dart`, `add_manual_point_modal.dart`.
 

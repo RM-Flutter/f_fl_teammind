@@ -68,6 +68,7 @@ class RequestModel {
 
   factory RequestModel.fromJson(Map<String, dynamic> json) {
     return RequestModel(
+      trackingStatus: json['tracking'] is Map ? json['tracking']['status']?.toString() : null,
       id: json['id'] ?? 0,
       rulesMessage: json['rules_message'] ?? "",
       waitingCancel: json['waiting_cancel'] == true ||

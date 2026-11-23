@@ -17,7 +17,7 @@ import 'package:app_test/core/widgets/template_page.widget.dart';
 import '../controllers/proxy_attendance_controller.dart';
 import '../controllers/proxy_requests_controller.dart';
 import '../data/models/proxy_request_model.dart';
-import 'proxy_request_form_screen.dart';
+import 'package:app_test/features/requests/add/views/add_request_screen.dart';
 import 'widgets/proxy_employee_picker_sheet.dart';
 import 'widgets/proxy_request_card_widget.dart';
 
@@ -83,17 +83,18 @@ class _ProxyHubScreenState extends State<ProxyHubScreen> {
     final employee = await ProxyEmployeePickerSheet.show(context,
         ability: ProxyActionsService.leaveCreate, title: 'proxy_choose_employee'.tr());
     if (employee == null || !mounted) return;
-    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => ProxyRequestFormScreen(employee: employee),
-    ));
-    if (saved == true && mounted) _controller.refresh(context);
+    await _openWebView('create/${employee.id}');
   }
 
-  Future<void> _edit(ProxyRequestModel request) async {
-    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => ProxyRequestFormScreen(editing: request),
+  Future<void> _edit(ProxyRequestModel request) => _openWebView('edit/${request.id}');
+
+  /// Create and edit happen in the backend's proxy request page; it saves by itself. The list is
+  /// reloaded on the way back, because the page may have saved even when closed with "back".
+  Future<void> _openWebView(String proxyPath) async {
+    await Navigator.of(context).push<bool>(MaterialPageRoute(
+      builder: (_) => AddRequestScreen(proxyPath: proxyPath),
     ));
-    if (saved == true && mounted) _controller.refresh(context);
+    if (mounted && _showRequests) _controller.refresh(context);
   }
 
   @override

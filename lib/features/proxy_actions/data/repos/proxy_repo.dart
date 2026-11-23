@@ -69,27 +69,8 @@ abstract class ProxyRepo {
         ));
   }
 
-  /// 3) Create a leave for an employee: the `create_new_request` body + `employee_profile_id`.
-  static Future<ProxyResult> createRequest(BuildContext context,
-      {required int employeeProfileId, required Map<String, dynamic> body}) {
-    return _run(() => DioHelper.postData(
-          context: context,
-          url: '/emp_requests/v1/manager/requests',
-          query: null,
-          data: {...body, 'employee_profile_id': employeeProfileId},
-        ));
-  }
-
-  /// 4) Edit a leave created on someone's behalf. Every field is sent, changed or not.
-  static Future<ProxyResult> updateRequest(BuildContext context,
-      {required int requestId, required Map<String, dynamic> body}) {
-    return _run(() => DioHelper.putData(
-          context: context,
-          url: '/emp_requests/v1/manager/requests/$requestId',
-          query: null,
-          data: body,
-        ));
-  }
+  // 3) and 4) Create / edit a leave on behalf: no API call, the WebView page
+  // `/frontend/proxy-requests/{token}/create|edit/...` saves by itself (see ProxyHubScreen).
 
   /// 5) Leaves this manager created on behalf of employees (paged).
   static Future<({ProxyResult result, List<ProxyRequestModel> requests, int total})> myProxyRequests(

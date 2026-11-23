@@ -1,6 +1,9 @@
 
 class AllCompanyRequestModel {
   var id;
+
+  /// `tracking.status` of the request (request-linked tracking), shown as a badge on the card.
+  String? trackingStatus;
   var departmentId;
   var departmentName;
   var employeeId;
@@ -30,6 +33,7 @@ class AllCompanyRequestModel {
   bool? hasOverlapping;
 
   AllCompanyRequestModel({
+    this.trackingStatus,
     required this.id,
     required this.rulesMessage,
     required this.notes,
@@ -62,6 +66,7 @@ class AllCompanyRequestModel {
 
   factory AllCompanyRequestModel.fromJson(Map<String, dynamic> json) {
     return AllCompanyRequestModel(
+      trackingStatus: json['tracking'] is Map ? json['tracking']['status']?.toString() : null,
       id: json['id'] ?? 0,
       rulesMessage: json['rules_message'] ?? "",
       notes: json['notes'] ?? "",

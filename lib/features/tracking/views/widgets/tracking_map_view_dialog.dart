@@ -51,6 +51,15 @@ class TrackingMapViewDialog extends StatefulWidget {
 
 class _TrackingMapViewDialogState extends State<TrackingMapViewDialog> {
   int? _selectedSessionId;
+
+  /// Key points are drawn in their route's colour, so the legend uses the selected leg's colour
+  /// (or the only leg's), and a neutral grey when several legs with different colours are shown.
+  Color get _keyPointColor {
+    final sessions = widget.sessions;
+    if (sessions.length == 1) return TrackingPalette.colorAt(0);
+    final index = sessions.indexWhere((s) => s.id == _selectedSessionId);
+    return index >= 0 ? TrackingPalette.colorAt(index) : const Color(0xFF6B7280);
+  }
   TrackingPointModel? _selectedPoint;
 
   @override
@@ -179,7 +188,7 @@ class _TrackingMapViewDialogState extends State<TrackingMapViewDialog> {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   _Legend(color: Color(AppColors.successGreen), label: 'start_point'.tr()),
-                  _Legend(color: Color(AppColors.buttons), label: 'tracking_manual_point'.tr()),
+                  _Legend(color: _keyPointColor, label: 'tracking_manual_point'.tr()),
                   _Legend(color: Color(AppColors.failureRed), label: 'end_point'.tr()),
                 ],
               ),
