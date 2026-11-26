@@ -1947,7 +1947,7 @@
   "proxy_attendance_confirm_title": "Punch for {name}?",
   "proxy_attendance_confirm_message": "The punch is recorded now, with the server time and the employee's branch.",
   "proxy_attendance_done": "Punch recorded for {name}",
-  "proxy_new_request": "Leave on Behalf",
+  "proxy_new_request": "Request on Behalf",
   "proxy_new_request_hint": "Create a leave request for an employee",
   "proxy_choose_employee": "Choose Employee",
   "proxy_search_employee": "Search by name, email, phone or department",
@@ -2046,5 +2046,8 @@
   "wuzzufGenericError": "Something went wrong. Check your data and try again.",
   "wuzzufNetworkError": "Check your internet connection and try again.",
   "wuzzufLoginRequiredTitle": "Login Required",
-  "wuzzufLoginRequired": "Log in to browse jobs and apply."
+  "wuzzufLoginRequired": "Log in to browse jobs and apply.",
+  "days_ago": "{days} days ago",
+  "tracking_last_point_ago_text": "Last point {ago}",
+  "wuzzufAnyGender": "Any"
 }

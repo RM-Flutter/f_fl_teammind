@@ -41,7 +41,7 @@ The app never decides on its own whether tracking may start: it shows Start when
 |---|---|
 | 1. Requests list | Filter in `requests/main_request_layout/views/widgets/search_filter_widget.dart` (any / with / without / required missing), sent as `tracking=` by `RequestsViewModel`; badge on `core/widgets/approvable_card_widget.dart` |
 | 2. Request details, employee | `views/widgets/tracking_section_employee.dart` |
-| 3. Request details, manager / HR | `views/widgets/tracking_section_manager.dart`, plus `TrackingApprovalWarning` above the approve actions (`approvables_details` bottom bar) |
+| 3. Request details, manager / HR | `views/widgets/tracking_section_manager.dart`, which shows `TrackingApprovalWarning` when tracking is required and not started (only inside this tab, not in the bottom bar). After a successful Start / Stop the tab calls `onRequestChanged`, and `approvables_details` reloads the request silently (`ApprovableDetailsCubit.refreshDetails`) |
 | 4. Group map | `views/screens/live_group_map_screen.dart` (More → "Team Tracking", route `liveGroupMap`) |
 
 `views/widgets/request_tracking_tab.dart` is the tab in `approvables_details`: it shows only for

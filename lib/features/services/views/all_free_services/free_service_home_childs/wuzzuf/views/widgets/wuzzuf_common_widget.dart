@@ -43,6 +43,9 @@ abstract class WuzzufUi {
         return AppStrings.wuzzufMale.tr();
       case 'female':
         return AppStrings.wuzzufFemale.tr();
+      case 'any':
+      case 'both':
+        return AppStrings.wuzzufAnyGender.tr();
       default:
         return value ?? '';
     }

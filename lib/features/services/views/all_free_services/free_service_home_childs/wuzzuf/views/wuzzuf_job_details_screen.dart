@@ -161,7 +161,11 @@ class _WuzzufJobDetailsScreenState extends State<WuzzufJobDetailsScreen> {
               if (job.jobType != null) WuzzufInfoChip(icon: Icons.schedule_rounded, label: job.jobType!),
               if (job.workPlace != null)
                 WuzzufInfoChip(icon: WuzzufUi.workPlaceIcon(job.workPlace), label: WuzzufUi.workPlaceLabel(job.workPlace)),
-              if (job.location != null) WuzzufInfoChip(icon: Icons.place_outlined, label: job.location!),
+              if (job.locationText(isArabic: context.locale.languageCode == 'ar') != null)
+                WuzzufInfoChip(
+                  icon: Icons.place_outlined,
+                  label: job.locationText(isArabic: context.locale.languageCode == 'ar')!,
+                ),
             ],
           ),
           if (job.publishedAt != null) ...[

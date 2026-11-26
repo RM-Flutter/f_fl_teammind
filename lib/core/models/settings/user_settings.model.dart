@@ -103,7 +103,7 @@ class UserSettingsModel extends AppSettingsModel {
       departmentInfo: json['department_info'],
       departments: (json["departments"] is Map<String, dynamic>)
           ? (json["departments"] as Map<String, dynamic>).map<String, Department>(
-            (key, value) => MapEntry(key, Department.fromJson(value)),
+            (key, value) => MapEntry(key, Department.fromJson(value is Map ? Map<String, dynamic>.from(value) : const {})),
       )
           : null,
       approvalOfSubDepartments:
@@ -182,8 +182,9 @@ class Department {
 
   factory Department.fromJson(Map<String, dynamic> json) {
     return Department(
-      en: json['en'],
-      ar: json['ar'],
+      // A department may have no title yet (en/ar null), so never fail the whole settings parse.
+      en: json['en']?.toString() ?? '',
+      ar: json['ar']?.toString() ?? '',
     );
   }
 

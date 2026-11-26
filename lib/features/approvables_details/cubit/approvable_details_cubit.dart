@@ -40,6 +40,18 @@ class ApprovableDetailsCubit extends Cubit<ApprovableDetailsState> {
     }
   }
 
+  /// Reloads the details without the loading state, so the screen and the selected tab stay
+  /// (e.g. after the employee starts or stops tracking, which changes the request).
+  Future<void> refreshDetails({required BuildContext context}) async {
+    final type = currentType;
+    final id = currentId;
+    if (type == null || id == null) return;
+    final result = await ApprovablesDetailsService.getApprovableDetails(context: context, type: type, id: id);
+    if (isClosed || !result.success || result.data == null) return;
+    detailsModel = result.data;
+    emit(ApprovableDetailsLoaded(details: detailsModel!));
+  }
+
   Future<void> fetchCurrentLevelApprovers({required BuildContext context}) async {
     if (currentType == null || currentId == null || detailsModel == null) return;
     if (state is ApprovableDetailsLoaded) {

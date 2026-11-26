@@ -38,24 +38,17 @@ class TrackingQueuePoint {
 
   bool get isManual => pointType == 'manual';
 
-  /// ISO 8601 with the phone's UTC offset, e.g. `2026-11-17T09:16:00+02:00`.
-  static String isoWithOffset(DateTime t) {
-    final local = t.toLocal();
-    String two(int v) => v.toString().padLeft(2, '0');
-    final offset = local.timeZoneOffset;
-    final sign = offset.isNegative ? '-' : '+';
-    final abs = offset.abs();
-    return '${local.year.toString().padLeft(4, '0')}-${two(local.month)}-${two(local.day)}'
-        'T${two(local.hour)}:${two(local.minute)}:${two(local.second)}'
-        '$sign${two(abs.inHours)}:${two(abs.inMinutes % 60)}';
-  }
+  /// ISO 8601 in UTC without milliseconds, e.g. `2026-11-17T07:16:00Z`.
+  static String isoUtc(DateTime t) => '${t.toUtc().toIso8601String().split('.').first}Z';
 
   /// Body item of the upload request.
   Map<String, dynamic> toApiJson() => {
         'client_point_id': clientPointId,
         'latitude': latitude,
         'longitude': longitude,
-        'recorded_at': isoWithOffset(recordedAt),
+        // UTC: the server drops the offset and stores the clock time as UTC, so
+        // `13:43+02:00` came back as `13:43Z` (two hours late). `11:43:00Z` is read right.
+        'recorded_at': isoUtc(recordedAt),
         if (accuracy != null) 'accuracy': accuracy,
         if (speed != null && speed! >= 0) 'speed': speed,
         if (heading != null && heading! >= 0) 'heading': heading,

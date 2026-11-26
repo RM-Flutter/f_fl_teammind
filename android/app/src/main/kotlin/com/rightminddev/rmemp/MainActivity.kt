@@ -38,6 +38,13 @@ class MainActivity: FlutterFragmentActivity(){
             } else if (call.method == "enableSecureFlag") {
                 window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
                 result.success(null)
+            } else if (call.method == "hasMapsKey") {
+                // True when the manifest has a real Google Maps key (MAPS_API_KEY in local.properties).
+                val key = try {
+                    packageManager.getApplicationInfo(packageName, android.content.pm.PackageManager.GET_META_DATA)
+                        .metaData?.getString("com.google.android.geo.API_KEY") ?: ""
+                } catch (e: Exception) { "" }
+                result.success(key.startsWith("AIza"))
             } else if (call.method == "isDeveloperModeEnabled") {
                 val isDeveloperMode = Settings.Global.getInt(contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) != 0
                 result.success(isDeveloperMode)

@@ -277,7 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: EdgeInsets.symmetric(
                   horizontal:
                       LocalizationService.isArabic(context: context) ? 35 : 0),
-              child: MainAppFabWidget(requests: false, viewRequest: true),
+              child: MainAppFabWidget(requests: false, viewRequest: true, offerProxy: true),
             ),
           ),
           children: [

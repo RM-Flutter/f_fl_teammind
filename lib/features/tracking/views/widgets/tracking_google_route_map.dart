@@ -38,9 +38,17 @@ class _TrackingGoogleRouteMapState extends State<TrackingGoogleRouteMap> {
 
   List<TrackingPointModel> get _allPoints => [for (final l in widget.lines) ...l.points];
 
+  /// The points the camera frames: only the highlighted lines when some are dimmed (an employee
+  /// or a leg is selected), otherwise everything.
+  List<TrackingPointModel> get _focusPoints {
+    final focused = widget.lines.where((l) => !l.dimmed).toList();
+    if (focused.isEmpty || focused.length == widget.lines.length) return _allPoints;
+    return [for (final l in focused) ...l.points];
+  }
+
   /// Changes when the set of points changes, so the camera refits only then (not on a tap).
   String get _signature {
-    final pts = _allPoints;
+    final pts = _focusPoints;
     if (pts.isEmpty) return '';
     return '${pts.length}|${pts.first.latitude},${pts.first.longitude}|${pts.last.latitude},${pts.last.longitude}';
   }
@@ -53,7 +61,7 @@ class _TrackingGoogleRouteMapState extends State<TrackingGoogleRouteMap> {
 
   Future<void> _fit() async {
     final controller = _controller;
-    final pts = _allPoints;
+    final pts = _focusPoints;
     if (controller == null || pts.isEmpty) return;
     _fittedFor = _signature;
     CameraUpdate update;
@@ -216,6 +224,10 @@ class _TrackingGoogleRouteMapState extends State<TrackingGoogleRouteMap> {
     final green = Color(AppColors.successGreen);
     final red = Color(AppColors.failureRed);
     final timeFormat = DateFormat('hh:mm a', isArabic ? 'ar' : 'en');
+    // With several routes on screen (a team's day, or every leg) the names pile up, so pins show
+    // only their number; tapping a pin still shows its name. One route in focus shows the names.
+    // One employee (or one leg) in focus = one colour, even when it has several lines.
+    final showNames = widget.lines.where((l) => !l.dimmed).map((l) => l.color.toARGB32()).toSet().length <= 1;
     for (var i = 0; i < widget.lines.length; i++) {
       final line = widget.lines[i];
       final alpha = line.dimmed ? 0.45 : 1.0;
@@ -233,8 +245,9 @@ class _TrackingGoogleRouteMapState extends State<TrackingGoogleRouteMap> {
         } else if (p.isManual) {
           manualIndex++;
           (kind, glyph, color) = ('pin', '$manualIndex', line.color);
-          label = p.getDisplayLabel(isArabic: isArabic);
-          title = '$manualIndex. $label';
+          final name = p.getDisplayLabel(isArabic: isArabic);
+          label = showNames ? name : '';
+          title = '$manualIndex. $name';
         } else {
           if (line.dimmed) continue;
           (kind, glyph, color, label) = ('dot', '', line.color, '');

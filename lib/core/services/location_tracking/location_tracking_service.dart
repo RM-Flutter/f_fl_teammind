@@ -68,7 +68,8 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
   DateTime? _rateLimitedUntil;
 
   bool _initialized = false;
-  bool _uploading = false;
+  /// Completes when the upload in progress ends (null when none is running).
+  Future<void>? _uploadInFlight;
   bool _online = true;
   bool _locationBlocked = false;
   String _permissionState = 'granted';
@@ -102,6 +103,9 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
     _load();
     if (!isSupported) return;
     WidgetsBinding.instance.addObserver(this);
+    // Runs even with no active session, so points left after Stop (or of a session the server
+    // closed) still go up without waiting for "Sync now".
+    _flushTimer = Timer.periodic(const Duration(seconds: 30), (_) => flush());
     _connectivitySub = Connectivity().onConnectivityChanged.listen((results) {
       final online = !results.every((r) => r == ConnectivityResult.none);
       if (online != _online) {
@@ -115,8 +119,7 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
       _online = !results.every((r) => r == ConnectivityResult.none);
     } catch (_) {}
     if (_activeSessionId != null) {
-      final permission = await Geolocator.checkPermission();
-      _permissionState = _stateFor(permission);
+      _permissionState = await _readPermissionState();
       if (_permissionState == 'denied') {
         _locationBlocked = true;
       } else {
@@ -137,8 +140,7 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
   Future<void> _refreshPermission() async {
     if (_activeSessionId == null) return;
     final enabled = await Geolocator.isLocationServiceEnabled();
-    final permission = await Geolocator.checkPermission();
-    _permissionState = _stateFor(permission);
+    _permissionState = await _readPermissionState();
     final blocked = !enabled || _permissionState == 'denied';
     if (blocked != _locationBlocked) {
       _locationBlocked = blocked;
@@ -158,6 +160,18 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
       default:
         return 'denied';
     }
+  }
+
+  /// The `permission_state` for [known] (or the current permission). "Always" with precise
+  /// location turned off (iOS "Precise: Off", Android "Approximate") is `limited`: the points
+  /// can be off by kilometres.
+  static Future<String> _readPermissionState([LocationPermission? known]) async {
+    final state = _stateFor(known ?? await Geolocator.checkPermission());
+    if (state != 'granted') return state;
+    try {
+      if (await Geolocator.getLocationAccuracy() == LocationAccuracyStatus.reduced) return 'limited';
+    } catch (_) {}
+    return state;
   }
 
   /// Asks for the location (and, on iOS, "Always") when needed. Returns the `permission_state`:
@@ -181,7 +195,7 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
         permission = await Geolocator.checkPermission();
       } catch (_) {}
     }
-    _permissionState = _stateFor(permission);
+    _permissionState = await _readPermissionState(permission);
     _locationBlocked = _permissionState == 'denied';
     notifyListeners();
     return _permissionState;
@@ -271,7 +285,6 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
       },
     );
     _sampleTimer = Timer.periodic(sampleEvery, (_) => _sample());
-    _flushTimer = Timer.periodic(const Duration(seconds: 30), (_) => flush());
   }
 
   void _endRecording() {
@@ -279,16 +292,15 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
     _positionSub = null;
     _sampleTimer?.cancel();
     _sampleTimer = null;
-    _flushTimer?.cancel();
-    _flushTimer = null;
   }
 
   void _onPosition(Position position) {
     final first = _latest == null;
     _latest = position;
-    if (_locationBlocked) _locationBlocked = false;
+    final unblocked = _locationBlocked;
+    if (unblocked) _locationBlocked = false;
     if (_lastEnqueuedAt == null) _sample(); // the first fix is the start of the route
-    if (first) notifyListeners();
+    if (first || unblocked) notifyListeners();
   }
 
   /// Adds the latest fix to the queue, once a minute. A fix older than the last queued one is
@@ -354,7 +366,12 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
   /// Stop, Sync now); [requestId] limits it to one request's sessions.
   /// Returns true when nothing of that scope is left in the queue.
   Future<bool> flush({bool force = false, int? requestId}) async {
-    if (_uploading) return false;
+    // Another upload is running (e.g. the 30 s timer): a forced flush (Stop, key point, Sync now,
+    // logout) waits for it and then sends what is left, instead of giving up.
+    while (_uploadInFlight != null) {
+      if (!force) return false;
+      await _uploadInFlight;
+    }
     final context = rootNavigatorKey.currentContext;
     if (context == null) return false;
     if (Provider.of<AppConfigService>(context, listen: false).token.isEmpty) return false;
@@ -377,7 +394,8 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
       if (!moved && !due) return false;
     }
 
-    _uploading = true;
+    final inFlight = Completer<void>();
+    _uploadInFlight = inFlight.future;
     try {
       final sessionIds = scope().map((p) => p.sessionId).toSet();
       for (final sessionId in sessionIds) {
@@ -385,8 +403,9 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
         if (!keepGoing) break;
       }
     } finally {
-      _uploading = false;
       await _saveQueue();
+      _uploadInFlight = null;
+      inFlight.complete();
       notifyListeners();
     }
     return scope().isEmpty;
@@ -474,6 +493,7 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
   @override
   void dispose() {
     _endRecording();
+    _flushTimer?.cancel();
     _connectivitySub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();

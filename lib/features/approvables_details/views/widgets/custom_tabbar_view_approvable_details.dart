@@ -1,5 +1,7 @@
 import 'package:app_test/core/constants/app_sizes.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../cubit/approvable_details_cubit.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:app_test/core/constants/app_colors.dart';
 import 'package:app_test/core/constants/app_strings.dart';
@@ -159,7 +161,10 @@ class CustomTabbarViewApprovableDetails extends StatelessWidget {
                     ),
                     if (_showTracking)
                       RequestTrackingTab(
-                          requestId: details.id!, isOwner: isApplicant),
+                        requestId: details.id!,
+                        isOwner: isApplicant,
+                        onRequestChanged: (ctx) => context.read<ApprovableDetailsCubit>().refreshDetails(context: ctx),
+                      ),
                   ],
                 ),
               ),

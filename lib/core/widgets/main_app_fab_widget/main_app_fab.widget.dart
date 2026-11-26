@@ -21,9 +21,14 @@ import 'widgets/attendance_actions_sheet.dart';
 class MainAppFabWidget extends StatelessWidget {
   bool? requests = false;
   bool viewRequest = true;
+
+  /// Home only: the buttons first ask "for me" or "on behalf of an employee" (proxy_actions).
+  /// Elsewhere (my fingerprint) they always act for me.
+  final bool offerProxy;
    MainAppFabWidget({
      this.requests,
      required this.viewRequest,
+     this.offerProxy = false,
   });
 
   @override
@@ -106,7 +111,7 @@ class MainAppFabWidget extends StatelessWidget {
       children: [
         // Shown for my own punch methods, or for punching on behalf of employees (proxy_actions).
         if (PackageHelper.hasPackage('fingerprint-sys') &&
-            (avFingerprints.isNotEmpty || ProxyActionsService.canAttendance))
+            (avFingerprints.isNotEmpty || (offerProxy && ProxyActionsService.canAttendance)))
           Container(
             margin: EdgeInsets.only(
                 bottom: (viewRequest == true &&
@@ -115,7 +120,7 @@ class MainAppFabWidget extends StatelessWidget {
                     : 35),
             child: ExpandableFab(
                 // With proxy_actions.attendance: first choose "for myself" or "on behalf".
-                onBeforeOpen: ProxyActionsService.canAttendance
+                onBeforeOpen: offerProxy && ProxyActionsService.canAttendance
                     ? () => AttendanceActionsSheet.beforeOpen(context,
                         hasOwnMethods: avFingerprints.isNotEmpty)
                     : null,
@@ -142,7 +147,9 @@ class MainAppFabWidget extends StatelessWidget {
           child: CustomFloatingActionButton(
             iconPath: AppImages.addFloatingActionButtonIcon,
             // A request for me, or (with proxy_actions.leave_create) a leave on behalf of an employee.
-            onPressed: () => AddActionsSheet.onPlusPressed(context),
+            onPressed: () => offerProxy
+                ? AddActionsSheet.onPlusPressed(context)
+                : AddActionsSheet.openAddRequest(context),
             tagSuffix: 'add',
             height: AppSizes.s16,
             width: AppSizes.s16,

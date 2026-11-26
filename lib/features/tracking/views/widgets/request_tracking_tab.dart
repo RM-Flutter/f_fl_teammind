@@ -19,12 +19,16 @@ class RequestTrackingTab extends StatelessWidget {
   final int requestId;
   final bool isOwner;
 
-  const RequestTrackingTab({super.key, required this.requestId, required this.isOwner});
+  /// Called after Start / Stop changed the request on the server, so the host screen reloads it.
+  final Future<void> Function(BuildContext context)? onRequestChanged;
+
+  const RequestTrackingTab({super.key, required this.requestId, required this.isOwner, this.onRequestChanged});
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<RequestTrackingController>(
-      create: (ctx) => RequestTrackingController(requestId: requestId, isOwner: isOwner)..load(ctx),
+      create: (ctx) => RequestTrackingController(requestId: requestId, isOwner: isOwner, onRequestChanged: onRequestChanged)
+        ..load(ctx),
       child: Consumer<RequestTrackingController>(
         builder: (context, controller, _) {
           if (controller.isLoading && controller.details == null) {

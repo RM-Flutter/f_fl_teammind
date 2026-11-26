@@ -204,6 +204,10 @@ class _GroupMapView extends StatelessWidget {
                   Positioned.fill(
                     child: TrackingRouteMap(lines: lines, showAutoPoints: selected != null),
                   ),
+                  // Changing the mode, day or page keeps the old routes until the new ones arrive
+                  // (it can take a few seconds), so show that a load is running.
+                  if (c.isLoading && employees.isNotEmpty)
+                    const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 3)),
                   PositionedDirectional(
                     top: AppSpacing.sm,
                     start: AppSpacing.sm,

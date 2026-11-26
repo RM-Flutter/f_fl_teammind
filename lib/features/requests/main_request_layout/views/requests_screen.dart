@@ -217,10 +217,11 @@ class _RequestsScreenState extends State<RequestsScreen> {
                 FloatingActionButton(
                   heroTag: 'requests_add',
                   onPressed: () async {
-                    // Team requests: "a request for me" or "a leave on behalf of an employee"
-                    // (proxy_actions.leave_create); otherwise straight to "add request".
-                    final result = widget.requestsType == GetRequestsTypes.myTeam
-                        ? await AddActionsSheet.onPlusPressed(context)
+                    // Team requests: a leave on behalf of an employee at once
+                    // (proxy_actions.leave_create). My requests: a request for me at once.
+                    final result = widget.requestsType == GetRequestsTypes.myTeam &&
+                            AddActionsSheet.hasChoices
+                        ? await AddActionsSheet.openOnBehalf(context)
                         : await context.pushNamed(AppRoutes.addRequest.name, pathParameters: {
                             'type': 'mine',
                             'lang': context.locale.languageCode

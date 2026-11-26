@@ -2045,5 +2045,8 @@
   "wuzzufGenericError": "حدث خطأ، راجع بياناتك وحاول مرة أخرى.",
   "wuzzufNetworkError": "تحقق من اتصالك بالإنترنت وحاول مرة أخرى.",
   "wuzzufLoginRequiredTitle": "تسجيل الدخول مطلوب",
-  "wuzzufLoginRequired": "سجّل الدخول لتتصفح الوظائف وتقدّم عليها."
+  "wuzzufLoginRequired": "سجّل الدخول لتتصفح الوظائف وتقدّم عليها.",
+  "days_ago": "منذ {days} يوم",
+  "tracking_last_point_ago_text": "آخر نقطة {ago}",
+  "wuzzufAnyGender": "أي"
 }

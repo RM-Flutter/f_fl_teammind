@@ -36,6 +36,10 @@ class _WuzzufApplyScreenState extends State<WuzzufApplyScreen> {
   late final WuzzufApplyController _controller = WuzzufApplyController(job: widget.job);
   final _formKey = GlobalKey<FormState>();
   bool _showCvError = false;
+
+  /// After the first submit, fields re-check as the user types, so a fixed field loses its error.
+  AutovalidateMode _autovalidate = AutovalidateMode.disabled;
+  final GlobalKey _cvKey = GlobalKey();
   bool _moreOpen = false;
   final TextEditingController _availableFromText = TextEditingController();
 
@@ -62,21 +66,25 @@ class _WuzzufApplyScreenState extends State<WuzzufApplyScreen> {
         WuzzufCvError.unreadable => AppStrings.wuzzufCvUnreadable.tr(),
       };
       AlertsService.error(context: context, title: AppStrings.error.tr(), message: message);
+      return;
     }
-    setState(() => _showCvError = false);
+    if (_controller.cvBytes != null) setState(() => _showCvError = false);
   }
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     final formOk = _formKey.currentState?.validate() ?? false;
     final cvOk = _controller.cvBytes != null;
-    setState(() => _showCvError = !cvOk);
-    if (!formOk) {
+    setState(() {
+      _showCvError = !cvOk;
+      _autovalidate = AutovalidateMode.onUserInteraction;
       // An invalid optional field may be hidden inside "More info".
-      if (!_moreOpen && _hasInvalidOptionalField()) setState(() => _moreOpen = true);
+      if (!formOk && !_moreOpen && _hasInvalidOptionalField()) _moreOpen = true;
+    });
+    if (!formOk || !cvOk) {
+      _scrollToFirstError(cvMissing: !cvOk);
       return;
     }
-    if (!cvOk) return;
 
     final result = await _controller.submit(context);
     if (!mounted) return;
@@ -98,6 +106,32 @@ class _WuzzufApplyScreenState extends State<WuzzufApplyScreen> {
       default:
         AlertsService.error(context: context, title: AppStrings.error.tr(), message: message);
     }
+  }
+
+  /// Brings the first problem into view: the CV card, or the first field showing an error.
+  void _scrollToFirstError({required bool cvMissing}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      BuildContext? target = cvMissing ? _cvKey.currentContext : null;
+      if (target == null) {
+        void visit(Element e) {
+          if (target != null) return;
+          if (e.widget is FormField && (e as StatefulElement).state is FormFieldState) {
+            final state = e.state as FormFieldState;
+            if (state.hasError) {
+              target = e;
+              return;
+            }
+          }
+          e.visitChildren(visit);
+        }
+
+        (_formKey.currentContext as Element?)?.visitChildren(visit);
+      }
+      if (target != null) {
+        Scrollable.ensureVisible(target!, duration: AppMotion.normal, alignment: 0.2);
+      }
+    });
   }
 
   bool _hasInvalidOptionalField() {
@@ -160,6 +194,7 @@ class _WuzzufApplyScreenState extends State<WuzzufApplyScreen> {
         body: Consumer<WuzzufApplyController>(
           builder: (context, c, _) => Form(
             key: _formKey,
+            autovalidateMode: _autovalidate,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.md, AppSpacing.page, AppSpacing.listBottom),
               children: [
@@ -229,7 +264,8 @@ class _WuzzufApplyScreenState extends State<WuzzufApplyScreen> {
     final hasFile = c.cvBytes != null;
     final errorColor = Color(AppColors.failureRed);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      key: _cvKey,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppCard(
           onTap: hasFile ? null : _pickCv,
@@ -423,6 +459,7 @@ class _WuzzufApplyScreenState extends State<WuzzufApplyScreen> {
             minLines: maxLines > 1 ? 4 : 1,
             maxLines: maxLines,
             hint: hint ?? label,
+            textStyle: AppField.valueStyle,
           ),
         ],
       ),
@@ -478,6 +515,7 @@ class _WuzzufApplyScreenState extends State<WuzzufApplyScreen> {
           _label(AppStrings.wuzzufAvailableFrom.tr()),
           TextFormWidget(
             readOnly: true,
+            textStyle: AppField.valueStyle,
             hint: AppStrings.wuzzufSelect.tr(),
             textEditingController: _availableFromText
               ..text = value == null ? '' : WuzzufUi.formatDate(context, value),
@@ -502,6 +540,6 @@ class _WuzzufApplyScreenState extends State<WuzzufApplyScreen> {
 
   String _formatSize(int bytes) {
     if (bytes >= 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-    return '${(bytes / 1024).toStringAsFixed(0)} KB';
+    return '${(bytes / 1024).ceil().clamp(1, 1024)} KB';
   }
 }

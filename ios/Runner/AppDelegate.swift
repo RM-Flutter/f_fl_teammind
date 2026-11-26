@@ -30,6 +30,10 @@ import UserNotifications
                     UIApplication.shared.windows.first?.addSubview(privacyView)
                 }
                 result(nil)
+            } else if (call.method == "hasMapsKey") {
+                // True when Info.plist has a real Google Maps key (MAPS_API_KEY in Flutter/Maps.xcconfig).
+                let key = Bundle.main.object(forInfoDictionaryKey: "GMSApiKey") as? String ?? ""
+                result(key.hasPrefix("AIza"))
             } else if (call.method == "isDeveloperModeEnabled") {
                 // iOS has no public API for Developer Mode; a debugger attached to the app is the closest signal
                 var info = kinfo_proc()

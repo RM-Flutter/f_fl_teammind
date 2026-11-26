@@ -1331,4 +1331,5 @@ abstract class AppStrings {
   static const wuzzufNetworkError = "wuzzufNetworkError";
   static const wuzzufLoginRequiredTitle = "wuzzufLoginRequiredTitle";
   static const wuzzufLoginRequired = "wuzzufLoginRequired";
+  static const wuzzufAnyGender = "wuzzufAnyGender";
 }

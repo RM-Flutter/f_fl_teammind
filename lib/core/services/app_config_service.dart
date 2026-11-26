@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:app_test/core/services/talker_service.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
@@ -563,7 +564,7 @@ class AppConfigService extends ChangeNotifier {
     debugPrint('Token cleared from storage');
   }
 
-  Future<void> logout(context,
+  Future<void> logout(BuildContext context,
       {bool viewAlert = false,
       bool skipServerLogout = false,
       bool skipNavigation = false}) async {

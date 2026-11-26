@@ -10,6 +10,7 @@ import 'package:app_test/core/widgets/app_card.widget.dart';
 import 'package:app_test/core/widgets/app_section_header.widget.dart';
 import 'package:provider/provider.dart';
 import '../../controllers/request_tracking_controller.dart';
+import '../../data/models/employee_tracking_summary.model.dart';
 import '../../data/models/request_tracking.model.dart';
 import '../../data/models/tracking_session.model.dart';
 import '../../data/models/tracking_status.enum.dart';
@@ -261,7 +262,7 @@ class _LiveStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final green = Color(AppColors.successGreen);
     final tones = AppColors.statusTones(green);
-    final lastAgo = session.lastPointAt == null ? null : DateTime.now().difference(session.lastPointAt!).inMinutes;
+    final lastAgo = session.lastPointAt == null ? null : trackingTimeAgo(DateTime.now().difference(session.lastPointAt!));
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSizes.s10),
       decoration: BoxDecoration(color: tones.tint, borderRadius: AppRadius.card),
@@ -286,7 +287,7 @@ class _LiveStrip extends StatelessWidget {
             ),
           ),
           if (lastAgo != null)
-            Text('tracking_last_point_ago'.tr(namedArgs: {'min': '$lastAgo'}),
+            Text('tracking_last_point_ago_text'.tr(namedArgs: {'ago': lastAgo}),
                 style: AppStyles.greyContent(context).copyWith(fontSize: 11.5)),
         ],
       ),

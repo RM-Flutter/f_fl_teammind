@@ -85,12 +85,10 @@ class WuzzufApplyController extends ChangeNotifier {
     final lookupsResult = await WuzzufRepo.getLookups(context: context);
     if (lookupsResult.isSuccess && lookupsResult.data != null) lookups = lookupsResult.data!;
     if (!context.mounted) return;
-    final results = await Future.wait([
-      CVReferenceDataService.getNationalities(context),
-      CVReferenceDataService.getCountries(context),
-    ]);
-    nationalities = results[0];
-    countries = results[1];
+    // The API takes nationality_id from the countries table, and the master server has no
+    // nationalities list, so both pickers use the countries.
+    countries = await CVReferenceDataService.getCountries(context);
+    nationalities = countries;
     _resolvePrefilledIds();
     notifyListeners();
     if (country != null && context.mounted) await _loadStates(context, keepState: true);
@@ -301,7 +299,11 @@ abstract class WuzzufAppliedJobs {
     var userId = '';
     try {
       final user = CacheHelper.getString('US1');
-      if (user != null && user.isNotEmpty) userId = '${(json.decode(user) as Map)['id'] ?? ''}';
+      if (user != null && user.isNotEmpty) {
+        final map = json.decode(user) as Map;
+        final data = map['data'] is Map ? map['data'] as Map : map;
+        userId = '${data['user_id'] ?? data['id'] ?? data['email'] ?? ''}';
+      }
     } catch (_) {}
     return 'wuzzuf_applied_jobs_$userId';
   }

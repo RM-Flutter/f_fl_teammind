@@ -16,7 +16,10 @@ class RequestTrackingController extends ChangeNotifier {
   /// The signed-in employee owns the request: only then Start / Stop / key point / Sync show.
   final bool isOwner;
 
-  RequestTrackingController({required this.requestId, required this.isOwner});
+  /// The host screen's reload, called after a successful Start / Stop.
+  final Future<void> Function(BuildContext context)? onRequestChanged;
+
+  RequestTrackingController({required this.requestId, required this.isOwner, this.onRequestChanged});
 
   RequestTrackingDetailsModel? details;
   bool isLoading = false;
@@ -105,6 +108,7 @@ class RequestTrackingController extends ChangeNotifier {
           AlertsService.error(context: context, title: 'tracking', message: result.message ?? 'something_went_wrong');
         }
         if (context.mounted) await load(context, silent: true);
+        if (result.success && context.mounted) await onRequestChanged?.call(context);
       });
 
   Future<void> stop(BuildContext context) => _busy(() async {
@@ -126,6 +130,7 @@ class RequestTrackingController extends ChangeNotifier {
           AlertsService.error(context: context, title: 'tracking', message: result.message ?? 'something_went_wrong');
         }
         if (context.mounted) await load(context, silent: true);
+        if (result.success && context.mounted) await onRequestChanged?.call(context);
       });
 
   Future<void> addKeyPoint(BuildContext context, String? label) => _busy(() async {

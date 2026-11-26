@@ -78,7 +78,11 @@ class WuzzufJobCard extends StatelessWidget {
                   icon: WuzzufUi.workPlaceIcon(job.workPlace),
                   label: WuzzufUi.workPlaceLabel(job.workPlace),
                 ),
-              if (job.location != null) WuzzufInfoChip(icon: Icons.place_outlined, label: job.location!),
+              if (job.locationText(isArabic: context.locale.languageCode == 'ar') != null)
+                WuzzufInfoChip(
+                  icon: Icons.place_outlined,
+                  label: job.locationText(isArabic: context.locale.languageCode == 'ar')!,
+                ),
               if (experience != null) WuzzufInfoChip(icon: Icons.trending_up_rounded, label: experience),
               if (job.jobLevel != null) WuzzufInfoChip(icon: Icons.stairs_outlined, label: job.jobLevel!),
             ],

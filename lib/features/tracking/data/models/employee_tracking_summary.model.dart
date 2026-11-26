@@ -72,11 +72,7 @@ class EmployeeTrackingSummaryModel {
   String getLastUpdatedText() {
     final sec = lastUpdateAgeSeconds;
     if (sec == null) return 'no_activity'.tr();
-    if (sec < 60) return 'few_seconds_ago'.tr();
-    final min = sec ~/ 60;
-    if (min < 60) return 'mins_ago'.tr(namedArgs: {'min': '$min'});
-    final hours = min ~/ 60;
-    return 'hrs_ago'.tr(namedArgs: {'hours': '$hours'});
+    return trackingTimeAgo(Duration(seconds: sec));
   }
 
   EmployeeTrackingSummaryModel withHistory(EmployeeTrackingSummaryModel history) =>
@@ -158,4 +154,15 @@ class TrackingEmployeesPage {
   });
 
   int get pages => total == 0 ? 1 : (total / (itemsCount == 0 ? 10 : itemsCount)).ceil();
+}
+
+/// "Few seconds ago", "5 mins ago", "3 hrs ago", "4 days ago" (from 48 hours on).
+String trackingTimeAgo(Duration age) {
+  final sec = age.inSeconds;
+  if (sec < 60) return 'few_seconds_ago'.tr();
+  final min = sec ~/ 60;
+  if (min < 60) return 'mins_ago'.tr(namedArgs: {'min': '$min'});
+  final hours = min ~/ 60;
+  if (hours < 48) return 'hrs_ago'.tr(namedArgs: {'hours': '$hours'});
+  return 'days_ago'.tr(namedArgs: {'days': '${hours ~/ 24}'});
 }

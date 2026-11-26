@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/google_maps_availability_service.dart';
 import 'package:app_test/core/services/notification_service.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -126,6 +127,9 @@ void main() async {
   //     await CheckInScheduler.scheduleAlarmsForNext30Days(userSettings2);
   //   }
   // }
+
+  // Google Maps for the tracking maps: on when this build has a Maps key.
+  await GoogleMapsAvailabilityService.init();
 
   runApp(EasyLocalization(
       supportedLocales: const [Locale('en'), Locale('ar')],

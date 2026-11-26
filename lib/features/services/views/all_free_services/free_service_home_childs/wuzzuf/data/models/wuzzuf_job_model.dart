@@ -119,10 +119,10 @@ class WuzzufJobModel {
     );
   }
 
-  /// "Country, State" or whichever of the two is present.
-  String? get location {
+  /// "Country, State" (Arabic comma in Arabic) or whichever of the two is present.
+  String? locationText({bool isArabic = false}) {
     final parts = [country, state].whereType<String>().where((e) => e.isNotEmpty).toList();
-    return parts.isEmpty ? null : parts.join('، ');
+    return parts.isEmpty ? null : parts.join(isArabic ? '، ' : ', ');
   }
 
   /// The deadline has passed (the server stops accepting applications).

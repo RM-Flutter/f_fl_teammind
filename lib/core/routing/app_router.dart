@@ -1800,9 +1800,11 @@ GoRouter goRouter(BuildContext context) {
                 path: 'wuzzuf-apply',
                 parentNavigatorKey: rootNavigatorKey,
                 name: AppRoutes.wuzzufApplyScreen.name,
+                // Opened without its job (e.g. a browser refresh): go back to the jobs list.
                 redirect: (context, state) => state.extra is WuzzufJobModel
                     ? null
-                    : '/${state.pathParameters['lang'] ?? 'en'}/wuzzuf-jobs',
+                    : state.namedLocation(AppRoutes.wuzzufJobsScreen.name,
+                        pathParameters: {'lang': state.pathParameters['lang'] ?? 'en'}),
                 pageBuilder: (context, state) => MaterialPage(
                   key: state.pageKey,
                   child: WuzzufApplyScreen(job: state.extra as WuzzufJobModel),

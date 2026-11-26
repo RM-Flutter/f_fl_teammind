@@ -24,8 +24,8 @@ abstract class AddActionsSheet {
 
   /// Requests on behalf of employees: the leave form starts at once, and the screen lists the
   /// leaves already created on someone's behalf.
-  static Future<void> openOnBehalf(BuildContext context, {bool autoStart = true}) async {
-    await context.pushNamed(AppRoutes.proxyActions.name,
+  static Future<Object?> openOnBehalf(BuildContext context, {bool autoStart = true}) {
+    return context.pushNamed(AppRoutes.proxyActions.name,
         pathParameters: {'lang': context.locale.languageCode},
         extra: {'mode': 'leave', if (autoStart) 'autoStart': 'leave'});
   }

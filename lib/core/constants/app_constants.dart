@@ -209,7 +209,9 @@ abstract class AppConstants {
   /// Turn it on only after the keys are set, or the map cannot load:
   /// Android `MAPS_API_KEY` in android/local.properties, iOS `MAPS_API_KEY` in
   /// ios/Flutter/Maps.xcconfig, web the script tag in web/index.html.
-  static const bool googleMapsEnabled = bool.fromEnvironment('GOOGLE_MAPS_ENABLED', defaultValue: false);
+  /// Set at startup by `GoogleMapsAvailabilityService.init()` (true when this build has a Maps
+  /// key); `--dart-define=GOOGLE_MAPS_ENABLED=true` forces it on.
+  static bool googleMapsEnabled = const bool.fromEnvironment('GOOGLE_MAPS_ENABLED', defaultValue: false);
   static const String fontFamilyPoppins = 'Poppins';
   static const String fontFamilyCairo = 'Cairo';
   static const String fontFamilyIbrand = 'Poppins';

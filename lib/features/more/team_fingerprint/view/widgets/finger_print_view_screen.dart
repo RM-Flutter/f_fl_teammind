@@ -10,7 +10,8 @@ import 'package:app_test/core/services/layout_service.dart';
 import 'package:app_test/core/services/localization_service.dart';
 import 'package:app_test/core/utils/placeholder_no_existing_screen/no_existing_placeholder_screen.dart';
 import 'package:app_test/core/widgets/finger_print/card/fingerprint_card_widget.dart';
-import 'package:app_test/core/widgets/main_app_fab_widget/main_app_fab.widget.dart';
+import 'package:app_test/core/services/proxy_actions_service.dart';
+import 'package:app_test/features/proxy_actions/views/widgets/proxy_attendance_fab_widget.dart';
 import 'package:app_test/core/widgets/template_page.widget.dart';
 import 'package:easy_localization/easy_localization.dart' as locale;
 import 'package:flutter/material.dart';
@@ -55,15 +56,15 @@ class _FingerPrintViewScreenState extends State<FingerPrintViewScreen> {
     return ChangeNotifierProvider<FingerprintViewModel>(
       create: (_) => viewModel,
       child: TemplatePage(
-          floatingActionButton: Padding(
-            padding: EdgeInsets.symmetric(
-                horizontal:
-                    LocalizationService.isArabic(context: context) ? 35 : 0),
-            child: MainAppFabWidget(
-              requests: false,
-              viewRequest: false,
-            ),
-          ),
+          // A team screen: the button punches on behalf of an employee, never for me.
+          floatingActionButton: ProxyActionsService.canAttendance
+              ? Padding(
+                  padding: EdgeInsets.symmetric(
+                      horizontal:
+                          LocalizationService.isArabic(context: context) ? 35 : 0),
+                  child: const ProxyAttendanceFabWidget(heroTag: 'employee_fingerprint_proxy'),
+                )
+              : null,
           pageContext: context,
           // Opened for one employee: his name is the title, so no big name row under the app bar.
           title: (widget.empName != null &&

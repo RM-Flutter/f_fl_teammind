@@ -2,7 +2,10 @@ import 'package:app_test/core/constants/user_consts.dart';
 
 class PackageHelper {
   static bool hasPackage(String packageSlug) {
-    // return true;
+    // TEMPORARY: every package is shown while testing (dev-master returns no license, which hid
+    // My CV / CV Generator). Remove this line to go back to the license check below.
+    return true;
+    // ignore: dead_code
     final license = UserSettingConst.generalSettingsModel?.license;
 
     // For testing: returning false if license is null helps us know if the cache is stale.
