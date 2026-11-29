@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:app_test/core/constants/app_colors.dart';
 import 'package:app_test/core/constants/app_sizes.dart';
 import 'package:app_test/core/constants/app_strings.dart';
@@ -115,7 +116,7 @@ class _CommissionListScreenState extends State<CommissionListScreen> {
     return Center(
       child: ConstrainedBox(
         constraints:
-            BoxConstraints(maxWidth: kIsWeb ? 1100 : double.infinity),
+            LayoutService.contentConstraints(context),
         child: Padding(
           padding: const EdgeInsets.all(AppSizes.s12),
           child: RefreshIndicator.adaptive(
@@ -184,7 +185,7 @@ class _ActiveFiltersBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: kIsWeb ? 1100 : double.infinity),
+        constraints: LayoutService.contentConstraints(context),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSizes.s12,

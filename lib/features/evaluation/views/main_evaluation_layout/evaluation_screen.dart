@@ -57,9 +57,7 @@ class _FingerprintScreenState extends State<EvaluationScreen> {
           onRefresh: () async => await viewModel.getEvaluation(context, widget.empId),
           body: Center(
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                  maxWidth: kIsWeb ? 1100 : double.infinity
-              ),
+              constraints: LayoutService.contentConstraints(context),
               child: Padding(
                 padding: EdgeInsets.all(AppSizes.s12),
                 child: SingleChildScrollView(

@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -302,7 +303,7 @@ class ApprovableBottomActionBar extends StatelessWidget {
 
       rows.add(
         SizedBox(
-          height: kIsWeb ? 40 : 44,
+          height: 44,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -317,9 +318,7 @@ class ApprovableBottomActionBar extends StatelessWidget {
 
     return Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: kIsWeb ? 1100 : 1.sw,
-        ),
+        constraints: LayoutService.contentConstraints(context),
         child: Container(
           padding: const EdgeInsets.symmetric(
             vertical: 4,

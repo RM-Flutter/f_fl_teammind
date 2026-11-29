@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:app_test/core/utils/app_styles.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:io' show File;
@@ -51,9 +52,7 @@ class _AddNotificationScreenState extends State<AddNotificationScreen> {
           child: SingleChildScrollView(
               child: Center(
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: kIsWeb ? 1100 : double.infinity,
-                  ),
+                  constraints: LayoutService.contentConstraints(context),
                   child: Padding(
                     padding: EdgeInsets.symmetric(
                       vertical: AppSizes.s16,
@@ -477,7 +476,7 @@ class _AddNotificationScreenState extends State<AddNotificationScreen> {
                                 shrinkWrap: true,
                                 itemCount: viewModel.listAttachmentPersonalImage.length,
                                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: kIsWeb ? 7 : 4,
+                                  crossAxisCount: 4,
                                   crossAxisSpacing: 10,
                                   mainAxisSpacing: 10,
                                 ),

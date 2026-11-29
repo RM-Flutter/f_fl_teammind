@@ -77,12 +77,16 @@ Widget defaultTap2BarItem({
 }) {
   return Consumer<PointsController>(
     builder: (context, provider, child) {
-      bool isWeb = kIsWeb;
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final maxW = constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : MediaQuery.sizeOf(context).width;
+          double containerWidth = tapBarItemsWidth ?? (maxW * 0.9);
+          if (containerWidth > maxW) containerWidth = maxW;
+          double itemWidth = containerWidth / (items?.length ?? 1);
 
-      double containerWidth = isWeb ? 550 : (tapBarItemsWidth ?? MediaQuery.sizeOf(context).width * 0.9);
-      double itemWidth = containerWidth / (items?.length ?? 1);
-
-      return Center(
+          return Center(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7.5),
           height: 45.0,
@@ -93,6 +97,7 @@ Widget defaultTap2BarItem({
           ),
           child: ListView.builder(
             shrinkWrap: true,
+            padding: EdgeInsets.zero,
             reverse: false,
             scrollDirection: Axis.horizontal,
             physics: const NeverScrollableScrollPhysics(),
@@ -127,6 +132,8 @@ Widget defaultTap2BarItem({
             ),
           ),
         ),
+      );
+        },
       );
     },
   );

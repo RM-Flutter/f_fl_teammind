@@ -1,3 +1,4 @@
+import 'package:app_test/core/widgets/app_responsive_grid.widget.dart';
 import 'package:app_test/core/services/app_toast.dart';
 import 'dart:io' if (dart.library.html) 'directory_stub.dart' as io;
 import 'dart:html' if (dart.library.io) 'dart_html_stub.dart' as html;
@@ -384,12 +385,12 @@ class _PremiumTemplatesScreenState extends State<PremiumTemplatesScreen> {
                     );
                   }
 
-                  return ListView.builder(
+                  // 1 column on phones, 2 on tablets, 3 on wide windows.
+                  return SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: filteredFiles.length,
-                    itemBuilder: (context, index) {
-                      return _buildTemplateCard(filteredFiles[index]);
-                    },
+                    child: AppResponsiveGrid(
+                      children: filteredFiles.map(_buildTemplateCard).toList(),
+                    ),
                   );
                 },
               ),

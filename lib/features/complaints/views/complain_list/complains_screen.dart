@@ -113,9 +113,7 @@ class _ComplainScreenState extends State<ComplainScreen> {
        alignment: Alignment.topCenter,
        child: Center(
         child: ConstrainedBox(
-         constraints: const BoxConstraints(
-           maxWidth: kIsWeb ? 1100 : double.infinity
-         ),
+         constraints: LayoutService.contentConstraints(context),
          child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15),
           child: RefreshIndicator.adaptive(

@@ -39,7 +39,7 @@ class CreateAccountSection extends StatelessWidget {
           ? AppSizes.createAccountWidth.w
           : (isWeb ? AppSizes.s290 : AppSizes.s290.w),
       height: compact ? AppSizes.createAccountHeight.h : null,
-      title: AppStrings.createNewAccount.tr(),
+      title: AppStrings.createNewAccount.tr().toUpperCase(),
       isFuture: false,
       onPressed: () => viewModel.showCreateAccountModal(context: context),
       buttonStyle: ElevatedButton.styleFrom(
@@ -60,7 +60,7 @@ class CreateAccountSection extends StatelessWidget {
         style: AppStyles.titleTextContent(context).copyWith(
           color: const Color(0xffffffff),
           fontWeight: FontWeight.w400,
-          fontSize: isWeb ? 14 : 12.sp,
+          fontSize: 12.sp,
         ),
       ),
     );

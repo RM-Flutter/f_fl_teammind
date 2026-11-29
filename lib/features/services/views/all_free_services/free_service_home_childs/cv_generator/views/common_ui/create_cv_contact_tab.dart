@@ -1,3 +1,4 @@
+import 'package:app_test/core/widgets/app_columns_flow.widget.dart';
 import 'package:app_test/features/services/views/all_free_services/free_service_home_childs/cv_generator/controllers/create_cv_view_model.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +15,8 @@ class CreateCVContactTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(16),
-      child: Column(
+      // One column on phones and tablets, two from 1024 wide.
+      child: AppColumnsFlow(itemGap: 16,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildTextField(

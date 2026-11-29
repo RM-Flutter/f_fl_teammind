@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:app_test/core/utils/app_styles.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:app_test/core/widgets/custom_elevated_button.widget.dart';
@@ -48,9 +49,7 @@ class _PayrollDetailsScreenState extends State<PayrollDetailsScreen> {
               Expanded(
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: kIsWeb ? 1100 : double.infinity,
-                    ),
+                    constraints: LayoutService.contentConstraints(context),
                     child: PayrollDetailsBodyWidget(payroll: widget.payroll),
                   ),
                 ),

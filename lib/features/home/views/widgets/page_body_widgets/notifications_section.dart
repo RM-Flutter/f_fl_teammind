@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:app_test/core/constants/app_colors.dart';
 import 'package:app_test/core/constants/app_sizes.dart';
 import 'package:app_test/core/constants/app_strings.dart';
@@ -33,9 +34,7 @@ class NotificationsSection extends StatelessWidget {
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-            maxWidth: kIsWeb ? 1100 : double.infinity
-        ),
+        constraints: LayoutService.contentConstraints(context),
         child: Container(
           alignment: Alignment.topCenter,
           padding: EdgeInsets.symmetric(horizontal: AppSizes.s12, vertical: AppSizes.s20),
@@ -53,7 +52,6 @@ class NotificationsSection extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         // color: isFreeService ? const Color(AppColors.pink) : null,
                         color: isFreeService ? const Color(AppColors.pink) : Colors.white,
-                        letterSpacing: kIsWeb ? 0.3 : null,
                       )),
                   GestureDetector(
                     onTap: () {

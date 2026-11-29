@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/notification_service.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -13,6 +14,7 @@ import 'package:app_test/features/more/notifications/controllers/notification_co
 import 'app.dart';
 import 'features/assistant/controllers/assistant_controller.dart';
 import 'core/services/fcm_token.service.dart';
+import 'core/services/web_notification_click.dart';
 import 'features/more/user_device/controllers/user_device_controller.dart';
 import 'features/overtime_requests/controllers/overtime_requests_controller.dart';
 import 'features/shifts/controllers/shift_change_controller.dart';
@@ -60,9 +62,14 @@ GlobalKey<NavigatorState>? navigatorKey = GlobalKey<NavigatorState>();
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
 
+/// Runs in its own isolate for pushes that arrive while the app is in the background or closed
+/// (mobile only). Must be top-level and kept by the compiler, hence the pragma.
+@pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   debugPrint("🔹 Background Notification: ${message.notification?.title}");
+  // Android data-only pushes are not shown by Firebase; show them as a local notification.
+  await NotificationService.showDataOnlyInBackground(message);
 }
 
 void main() async {
@@ -71,26 +78,21 @@ void main() async {
   registerErrorHandlers();
   await EasyLocalization.ensureInitialized();
   await CacheHelper.init();
+  // Web: open the page of a clicked push notification (no-op on mobile).
+  WebNotificationClick.init();
   AppConstants.updateFingerprintSecurityFromUsgFingerprintChecks();
   await LocalNotificationService.init();
 
+  // Every platform (web included) uses the rm-emp project, the one the
+  // backend sends pushes from. web/firebase-messaging-sw.js must match it.
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   if (kIsWeb) {
-    await Firebase.initializeApp(
-      options: const FirebaseOptions(
-        apiKey: "AIzaSyBe4BoD2wwFmzy136pdOD8NU4XazECs6gg",
-        authDomain: "rm-csapp.firebaseapp.com",
-        projectId: "rm-csapp",
-        storageBucket: "rm-csapp.appspot.com",
-        messagingSenderId: "567522084254",
-        appId: "1:567522084254:web:726243823f43f1a78b428f",
-        measurementId: "G-E9C7RGQQ4S",
-      ),
-    );
     await FirebaseMessaging.instance.setAutoInitEnabled(true);
   } else {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    // Registered once, before runApp, for every user (logged in or not).
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   }
 
   // Needs Firebase to be initialized first; not awaited so it never blocks startup.

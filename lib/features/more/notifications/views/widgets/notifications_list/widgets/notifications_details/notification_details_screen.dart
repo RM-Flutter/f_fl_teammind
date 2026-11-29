@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:app_test/core/utils/app_styles.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:app_test/core/widgets/comments/logic/controller.dart';
@@ -99,9 +100,7 @@ class _NotificationDetailsScreenState extends State<NotificationDetailsScreen> {
                                 SizedBox(height: 20),
                                 Center(
                                   child: ConstrainedBox(
-                                    constraints: BoxConstraints(
-                                        maxWidth:
-                                            kIsWeb ? 800 : double.infinity),
+                                    constraints: LayoutService.contentConstraints(context),
                                     child: Padding(
                                       padding:
                                           EdgeInsets.symmetric(horizontal: 15),

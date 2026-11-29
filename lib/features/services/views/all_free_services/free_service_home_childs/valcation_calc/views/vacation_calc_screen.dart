@@ -1,3 +1,4 @@
+import 'package:app_test/core/widgets/app_responsive_grid.widget.dart';
 import 'package:app_test/core/constants/app_colors.dart';
 import 'package:app_test/core/constants/app_strings.dart';
 import 'package:app_test/core/routing/app_router.dart';
@@ -179,80 +180,87 @@ class _VacationCalcScreenState extends State<VacationCalcScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Date of commencement of work
-            _buildDropdownField(
-              label: commencementDate != null
-                  ? DateFormat('dd/MM/yyyy').format(commencementDate!)
-                  : AppStrings.dateOfCommencement.tr(),
-              onTap: () => _selectDate(context, true),
-            ),
-            
-            const SizedBox(height: 16),
-            
-            // Today's date/Time of taking leave
-            _buildDropdownField(
-              label: leaveDate != null
-                  ? DateFormat('dd/MM/yyyy').format(leaveDate!)
-                  : AppStrings.todaysDateLeave.tr(),
-              onTap: () => _selectDate(context, false),
-            ),
-            
-            const SizedBox(height: 16),
-            
-            // Type of leave
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey[300]!),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
+            // The four inputs: one column on phones, two side by side on wider windows.
+            AppResponsiveGrid(
+              compact: 1,
+              medium: 2,
+              expanded: 2,
+              gap: 16,
+              children: [
+              // Date of commencement of work
+              _buildDropdownField(
+                label: commencementDate != null
+                    ? DateFormat('dd/MM/yyyy').format(commencementDate!)
+                    : AppStrings.dateOfCommencement.tr(),
+                onTap: () => _selectDate(context, true),
               ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  isExpanded: true,
-                  hint: Text(AppStrings.typeOfLeave.tr(), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),),
-                  value: leaveType,
-                  items: leaveTypes.map((type) {
-                    final typeName = _getLeaveTypeName(type);
-                    return DropdownMenuItem(
-                      value: typeName,
-                      child: Text(typeName, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.black),),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      leaveType = value;
-                      // تحديث عدد الأيام الافتراضي عند تغيير النوع
-                      final defaultDays = _getDefaultDaysForType(value);
-                      _daysController.text = defaultDays > 0 ? defaultDays.toString() : '';
-                    });
-                  },
+            
+            
+              // Today's date/Time of taking leave
+              _buildDropdownField(
+                label: leaveDate != null
+                    ? DateFormat('dd/MM/yyyy').format(leaveDate!)
+                    : AppStrings.todaysDateLeave.tr(),
+                onTap: () => _selectDate(context, false),
+              ),
+            
+            
+              // Type of leave
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey[300]!),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    hint: Text(AppStrings.typeOfLeave.tr(), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),),
+                    value: leaveType,
+                    items: leaveTypes.map((type) {
+                      final typeName = _getLeaveTypeName(type);
+                      return DropdownMenuItem(
+                        value: typeName,
+                        child: Text(typeName, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.black),),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        leaveType = value;
+                        // تحديث عدد الأيام الافتراضي عند تغيير النوع
+                        final defaultDays = _getDefaultDaysForType(value);
+                        _daysController.text = defaultDays > 0 ? defaultDays.toString() : '';
+                      });
+                    },
+                  ),
                 ),
               ),
-            ),
             
-            const SizedBox(height: 16),
             
-            // Number of days agreed upon annually
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 0),
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey[300]!),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: TextField(
-                controller: _daysController,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  hintText: AppStrings.numberOfDaysAnnually.tr(),
-                  hintStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-                  border: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  disabledBorder: InputBorder.none,
-                  enabledBorder: InputBorder.none,
+              // Number of days agreed upon annually
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 0),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey[300]!),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: TextField(
+                  controller: _daysController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    hintText: AppStrings.numberOfDaysAnnually.tr(),
+                    hintStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                    border: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                  ),
                 ),
               ),
-            ),
             
+              ],
+            ),
+
             const SizedBox(height: 24),
             
             // Calculate Button

@@ -148,9 +148,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             },
             child: Center(
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                    maxWidth: kIsWeb ? 1100 : double.infinity
-                ),
+                constraints: LayoutService.contentConstraints(context),
                 child: ListView(
                   controller: _scrollController,
                   children: [

@@ -41,29 +41,21 @@ class VacationListWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double getResponsiveItemWidth(BuildContext context, {double? paddingBetweenVocations}) {
-      final screenWidth = LayoutService.getWidth(context);
-      int crossAxisCount;
+    final screenWidth = LayoutService.getWidth(context);
+    final gap = paddingBetweenVocations ?? AppSizes.s12;
+    const horizontalPad = AppSizes.s32;
+    final mobileBaseWidth = screenWidth.clamp(320.0, 430.0);
+    final minItemWidth = (mobileBaseWidth - (horizontalPad + gap * 2)) / 3;
 
-      if (kIsWeb) {
-        if (screenWidth > 1400) {
-          crossAxisCount = 6; // شاشات كبيرة جدًا
-        } else if (screenWidth > 1000) {
-          crossAxisCount = 5; // لابتوب
-        } else {
-          crossAxisCount = 4; // تابلت أو شاشة صغيرة
-        }
-      } else {
-        if (screenWidth > 600) {
-          crossAxisCount = 4; // تابلت
-        } else {
-          crossAxisCount = 3; // موبايل
-        }
-      }
-
-      final totalPadding = AppSizes.s32 + ((paddingBetweenVocations ?? AppSizes.s0) * 2);
-      return (screenWidth - totalPadding) / crossAxisCount;
+    // Cards share the row width (count = calendar tile + balances), never narrower than a
+    // phone's three-per-row card, so wide windows show them all instead of a fixed count.
+    double getResponsiveItemWidth(int itemCount) {
+      final count = itemCount > 0 ? itemCount : 3;
+      final distributedWidth =
+          (screenWidth - horizontalPad - gap * (count - 1)) / count;
+      return distributedWidth > minItemWidth ? distributedWidth : minItemWidth;
     }
+
     var jsonString;
     var gCache;
     List<MapEntry<String, Balance>>? vacationBalance;
@@ -90,6 +82,9 @@ class VacationListWidget extends StatelessWidget {
         return true;
       }).toList() ?? [];
 
+    }
+    final itemWidth = getResponsiveItemWidth(1 + (vacationBalance?.length ?? 0));
+    if (vacationBalance != null) {
       vacationWidgets = vacationBalance
           .map((entry) => Padding(
         padding: EdgeInsets.only(right: paddingBetweenVocations!),
@@ -98,6 +93,7 @@ class VacationListWidget extends StatelessWidget {
           tap: tap,
           sectionPadding: sectionPadding,
           paddingBetweenVocations: paddingBetweenVocations,
+          cardWidth: itemWidth,
         ),
       ))
           .toList();
@@ -116,7 +112,7 @@ class VacationListWidget extends StatelessWidget {
                 },
                 extra: requests),
             child: Container(
-              width: getResponsiveItemWidth(context, paddingBetweenVocations: paddingBetweenVocations),
+              width: itemWidth,
               height: 128,
               padding: const EdgeInsets.symmetric(vertical: AppSizes.s10, horizontal: AppSizes.s6),
               decoration: BoxDecoration(
@@ -158,11 +154,7 @@ class VacationListWidget extends StatelessWidget {
                   (index) => Padding(
                   padding: EdgeInsets.only(right: paddingBetweenVocations!),
                   child: ShimmerAnimatedLoading(
-                    width: (LayoutService.getWidth(context) -
-                        (AppSizes.s32 +
-                            ((paddingBetweenVocations ?? AppSizes.s0) *
-                                3))) /
-                        3,
+                    width: getResponsiveItemWidth(3),
                     height: 110,
                   )))
               : (animateEntrance
@@ -187,6 +179,7 @@ class VacationCard extends StatelessWidget {
   final double? sectionPadding;
   final MapEntry<String, Balance> vocation;
   final double? paddingBetweenVocations;
+  final double? cardWidth;
   final Widget? customBody;
   final String? userId;
   bool tap = true;
@@ -199,6 +192,7 @@ class VacationCard extends StatelessWidget {
         this.type,
         required this.vocation,
         this.paddingBetweenVocations,
+        this.cardWidth,
         this.userId,
         this.customBody});
 
@@ -207,27 +201,9 @@ class VacationCard extends StatelessWidget {
 
     bool isTaken = vocation.value.max == -1 && vocation.value.available == -1;
     double getResponsiveItemWidth(BuildContext context, {double? paddingBetweenVocations}) {
-      final screenWidth = LayoutService.getWidth(context);
-      int crossAxisCount;
-
-      if (kIsWeb) {
-        if (screenWidth > 1400) {
-          crossAxisCount = 6; // شاشات كبيرة جدًا
-        } else if (screenWidth > 1000) {
-          crossAxisCount = 5; // لابتوب
-        } else {
-          crossAxisCount = 4; // تابلت أو شاشة صغيرة
-        }
-      } else {
-        if (screenWidth > 600) {
-          crossAxisCount = 4; // تابلت
-        } else {
-          crossAxisCount = 3; // موبايل
-        }
-      }
-
+      final effectiveWidth = LayoutService.getWidth(context).clamp(320.0, 430.0);
       final totalPadding = AppSizes.s32 + ((paddingBetweenVocations ?? AppSizes.s0) * 2);
-      return (screenWidth - totalPadding) / crossAxisCount;
+      return (effectiveWidth - totalPadding) / 3;
     }
     return InkWell(
       onTap: tap == false ?()async {} : () async => isInRequestsPage == false
@@ -251,7 +227,7 @@ class VacationCard extends StatelessWidget {
             'userId': userId
           }),
       child: Container(
-        width: getResponsiveItemWidth(context, paddingBetweenVocations: paddingBetweenVocations),
+        width: cardWidth ?? getResponsiveItemWidth(context, paddingBetweenVocations: paddingBetweenVocations),
         height: 128,
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
         decoration: BoxDecoration(

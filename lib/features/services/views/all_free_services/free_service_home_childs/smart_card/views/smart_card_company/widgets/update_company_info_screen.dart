@@ -677,7 +677,7 @@ class _UpdateCompanyInfoScreenState extends State<UpdateCompanyInfoScreen> {
           items: _tabs,
           tapBarItemsWidth: MediaQuery.sizeOf(context).width * 0.95,
           selectIndex: _selectedTabIndex,
-          enableScroll: kIsWeb ? false : true,
+          enableScroll: true,
           onTapItem: (index) {
             setState(() => _selectedTabIndex = index);
           },

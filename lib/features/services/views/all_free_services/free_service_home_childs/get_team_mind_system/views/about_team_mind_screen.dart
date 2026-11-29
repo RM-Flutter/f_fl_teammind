@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:app_test/core/services/app_error_reporter.dart';
 import 'dart:convert';
 
@@ -311,6 +312,149 @@ class _AboutTeamMindScreenState extends State<AboutTeamMindScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Wide windows: text and photos on one side, the video on the other.
+                  if (LayoutService.isExpanded(context))
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                  if (_page?.content != null && _page!.content!.isNotEmpty) ...[
+                    _HtmlContent(content: _page!.content!),
+                    const SizedBox(height: 24),
+                  ],
+                  if (_page?.images != null && _page!.images.isNotEmpty) ...[
+                    SizedBox(
+                      height: 120,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _page!.images.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 12),
+                        itemBuilder: (context, index) {
+                          final img = _page!.images[index];
+                          final url = img.file ?? img.thumbnail ?? '';
+                          if (url.isEmpty) return const SizedBox.shrink();
+                          return GestureDetector(
+                            onTap: (){
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => FullScreenImageViewer(
+                                      imageUrls: _page!.images,
+                                      file: true,
+                                      initialIndex: index,
+                                      url: true,
+                                      thum: false,
+                                    ),
+                                  )
+                              );
+                            },
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(AppRadius.md),
+                              child: CachedNetworkImage(
+                                imageUrl: url,
+                                width: 120,
+                                height: 120,
+                                fit: BoxFit.cover,
+                                placeholder: (_, __) => Container(
+                                  color: Colors.grey[300],
+                                  child: const Center(child: CircularProgressIndicator()),
+                                ),
+                                errorWidget: (_, __, ___) => Container(
+                                  color: Colors.grey[300],
+                                  child: const Icon(Icons.image_not_supported),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                            ],
+                          ),
+                        ),
+                        if (_page?.videoUrl != null && _page!.videoUrl!.isNotEmpty) ...[
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                  if (_page?.videoUrl != null && _page!.videoUrl!.isNotEmpty) ...[
+                    GestureDetector(
+                      onTap: () {
+                        context.pushNamed(
+                          AppRoutes.mediaCenterYoutubeScreenView.name,
+                          pathParameters: {
+                            'lang': context.locale.languageCode,
+                            'url': _page!.videoUrl.toString(),
+                          },
+                        );
+                      },
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        child: SizedBox(
+                          height: 200,
+                          width: double.infinity,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Builder(
+                                builder: (context) {
+                                  final videoId = _youtubeVideoId(_page!.videoUrl!);
+                                  final thumbUrl = videoId != null
+                                      ? _youtubeThumbnailUrl(videoId)
+                                      : null;
+                                  if (thumbUrl != null) {
+                                    return CachedNetworkImage(
+                                      imageUrl: thumbUrl,
+                                      fit: BoxFit.cover,
+                                      placeholder: (_, __) => Container(
+                                        color: Color(AppColors.secondaryButton).withOpacity(0.1),
+                                        child: const Center(child: CircularProgressIndicator()),
+                                      ),
+                                      errorWidget: (_, __, ___) => Container(
+                                        color: Color(AppColors.secondaryButton).withOpacity(0.1),
+                                        child: const Icon(Icons.videocam_off, size: 48),
+                                      ),
+                                    );
+                                  }
+                                  return Container(
+                                    color: Color(AppColors.secondaryButton).withOpacity(0.1),
+                                  );
+                                },
+                              ),
+                              Center(
+                                child: Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.5),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.play_arrow,
+                                    size: 48,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    )
+                  else ...[
                   if (_page?.content != null && _page!.content!.isNotEmpty) ...[
                     _HtmlContent(content: _page!.content!),
                     const SizedBox(height: 24),
@@ -428,6 +572,7 @@ class _AboutTeamMindScreenState extends State<AboutTeamMindScreen> {
                       ),
                     ),
                     const SizedBox(height: 24),
+                  ],
                   ],
                   Padding(
                     padding: const EdgeInsets.only(bottom: 20),

@@ -64,9 +64,7 @@ class _NewComplainScreenState extends State<NewComplainScreen> {
               width: double.infinity,
               alignment: Alignment.center,
               child: SizedBox(
-                width: MediaQuery.of(context).size.width < 600
-                    ? double.infinity
-                    : 800,
+                width: double.infinity,
                 child: SingleChildScrollView(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

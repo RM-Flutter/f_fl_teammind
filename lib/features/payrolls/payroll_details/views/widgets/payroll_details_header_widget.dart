@@ -67,9 +67,7 @@ class PayrollDetailsHeaderWidget extends StatelessWidget {
           gapH12,
           Center(
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: kIsWeb ? 1100 : double.infinity,
-              ),
+              constraints: LayoutService.contentConstraints(context),
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: AppSizes.s12),
                 child: Column(
@@ -123,7 +121,7 @@ class PayrollHeaderTileWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: !kIsWeb ? 0.6.sw : 0.4.sw,
+      width: LayoutService.getWidth(context) * 0.6,
       decoration: BoxDecoration(
           color: const Color(AppColors.navyBlue),
           borderRadius: BorderRadius.circular(AppRadius.sm)),

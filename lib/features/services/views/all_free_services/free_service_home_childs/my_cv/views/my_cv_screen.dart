@@ -259,7 +259,7 @@ class _MyCVScreenState extends State<MyCVScreen> with SingleTickerProviderStateM
           items: taps,
           tapBarItemsWidth: MediaQuery.sizeOf(context).width * 0.95,
           selectIndex: selectIndex,
-          enableScroll: kIsWeb ? false : true,
+          enableScroll: true,
           onTapItem: (index) {
             setState(() {
               selectIndex = index;

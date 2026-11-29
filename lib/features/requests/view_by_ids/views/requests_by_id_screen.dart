@@ -83,11 +83,9 @@ class _RequestsByTypeIdScreenState extends State<RequestsByTypeIdScreen> {
                   employeeId: widget.employeeId),
           body: Center(
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                  maxWidth: kIsWeb ? 1100 : 1.sw
-              ),
+              constraints: LayoutService.contentConstraints(context),
               child: Padding(
-                  padding: EdgeInsets.all(!kIsWeb? 12 : 0),
+                  padding: const EdgeInsets.all(AppSizes.s16),
                   child: Consumer<RequestsWithTypeIdViewModel>(
                       builder: (context, viewModel, child) => viewModel.isLoading
                           ? const LoadingPageWidget()

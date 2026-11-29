@@ -1,3 +1,4 @@
+import 'package:app_test/core/constants/app_sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:app_test/core/constants/app_colors.dart';
 import 'package:app_test/core/constants/app_design.dart';
@@ -15,15 +16,21 @@ Widget defaultTapBarItem({
   /// a fixed width, so long titles are never cut off. Use with [enableScroll].
   bool fitToText = false,
 }) {
-  return StatefulBuilder(
-    builder: (BuildContext context, StateSetter setState) {
-      bool isWeb = MediaQuery.of(context).size.width > 600;
-      bool useVertical = isVertical ?? isWeb; // 👈 لو محددتش، يعتمد على الويب
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      return StatefulBuilder(
+        builder: (BuildContext context, StateSetter setState) {
+          bool useVertical = isVertical ?? false;
 
-      double totalWidth = useVertical
-          ? 200
-          : (tapBarItemsWidth ?? MediaQuery.sizeOf(context).width * 0.95);
-      double itemWidth = useVertical ? double.infinity : (totalWidth / 3.8);
+          final availWidth = constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : MediaQuery.sizeOf(context).width * 0.95;
+          double totalWidth = useVertical
+              ? 200
+              : (tapBarItemsWidth != null && tapBarItemsWidth < availWidth
+                  ? tapBarItemsWidth
+                  : availWidth);
+          double itemWidth = useVertical ? double.infinity : (totalWidth / 3.8);
       const tabTextStyle = TextStyle(
         fontSize: 11,
         color: Colors.white,
@@ -45,8 +52,26 @@ Widget defaultTapBarItem({
         return painter.width + 28;
       }
 
+      final count = items?.length ?? 0;
+      final innerAvailable = totalWidth - 8 - (count * 8);
+      final baseWidths = (fitToText && !useVertical && items != null)
+          ? items.map(fittedWidth).toList()
+          : <double>[];
+      final sumFitted =
+          baseWidths.fold<double>(0.0, (prev, element) => prev + element);
+      final extraPerTab =
+          (fitToText && !useVertical && count > 0 && innerAvailable > sumFitted)
+              ? (innerAvailable - sumFitted) / count
+              : 0.0;
+      final distributedEqualWidth =
+          (!useVertical && count > 0) ? (innerAvailable / count) : itemWidth;
+      final effectiveEqualWidth =
+          (!useVertical && distributedEqualWidth > itemWidth)
+              ? distributedEqualWidth
+              : itemWidth;
+
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.s4, vertical: AppSizes.s4),
         alignment: Alignment.center,
         height: !useVertical ? 50 : null,
         width: totalWidth,
@@ -59,6 +84,7 @@ Widget defaultTapBarItem({
         child: SizedBox(
           child: ListView.builder(
             shrinkWrap: true,
+ padding: EdgeInsets.zero,
             reverse: false,
             clipBehavior: Clip.none, // the square clip of the inner list is what cut the tabs with a hard edge
             scrollDirection: useVertical ? Axis.vertical : Axis.horizontal, // 👈 الاتجاه هنا
@@ -84,8 +110,8 @@ Widget defaultTapBarItem({
                 padding: EdgeInsets.symmetric(horizontal: (fitToText && !useVertical) ? 14 : 8),
                 height: useVertical ? 40 : 42,
                 width: (fitToText && !useVertical)
-                    ? fittedWidth(items[index])
-                    : itemWidth,
+                    ? (baseWidths[index] + extraPerTab)
+                    : effectiveEqualWidth,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -105,6 +131,8 @@ Widget defaultTapBarItem({
             ),
           ),
         ),
+      );
+        },
       );
     },
   );

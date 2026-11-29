@@ -35,6 +35,9 @@ abstract class AppSpacing {
   /// Left/right padding of every page.
   static const double page = 16;
 
+  /// Space between sections of a page.
+  static const double section = 16;
+
   /// Space between cards in a list.
   static const double cardGap = 12;
 
@@ -52,6 +55,11 @@ abstract class AppShadows {
   /// Floating things above the content (FAB, sticky bars).
   static const List<BoxShadow> raised = [
     BoxShadow(color: Color(0x1A101828), blurRadius: 24, offset: Offset(0, 8)),
+  ];
+
+  /// Layers above the whole page (bottom sheets, dialogs, dropdown overlays, notification banner).
+  static const List<BoxShadow> overlay = [
+    BoxShadow(color: Color(0x29101828), blurRadius: 40, offset: Offset(0, 16)),
   ];
 }
 

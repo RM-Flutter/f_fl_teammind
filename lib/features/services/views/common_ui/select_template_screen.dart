@@ -1,3 +1,5 @@
+import 'package:app_test/core/widgets/app_responsive_grid.widget.dart';
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:app_test/features/services/data/models/cv_template_model.dart';
 import 'package:app_test/features/services/controllers/select_template_view_model.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -125,14 +127,30 @@ class _SelectTemplateScreenState extends State<SelectTemplateScreen> {
               children: [
                 const SizedBox(height: 16),
                 Expanded(
-                  child: PageView.builder(
-                    itemCount: templates.length,
-                    onPageChanged: (index) => setState(() => selectedTemplateIndex = index),
-                    itemBuilder: (context, index) {
-                      return _buildTemplateCard(vm, templates[index], index);
-                    },
-                  ),
+                  child: LayoutService.isExpanded(context)
+                      // Wide windows: all the templates at once, tap one to select it.
+                      ? SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+                          child: AppResponsiveGrid(
+                            expanded: 4,
+                            children: [
+                              for (var i = 0; i < templates.length; i++)
+                                GestureDetector(
+                                  onTap: () => setState(() => selectedTemplateIndex = i),
+                                  child: _buildTemplateCard(vm, templates[i], i),
+                                ),
+                            ],
+                          ),
+                        )
+                      : PageView.builder(
+                          itemCount: templates.length,
+                          onPageChanged: (index) => setState(() => selectedTemplateIndex = index),
+                          itemBuilder: (context, index) {
+                            return _buildTemplateCard(vm, templates[index], index);
+                          },
+                        ),
                 ),
+                if (!LayoutService.isExpanded(context))
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(templates.length, (index) {

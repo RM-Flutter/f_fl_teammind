@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -184,21 +185,18 @@ class _ApprovableDetailsScreenState extends State<ApprovableDetailsScreen> {
                 RequestDetailsHeaderWidget(
                   uId: userSettings?.empId,
                   rId: details.employeeId,
-                  height: kIsWeb ? 320 : 340,
+                  height: 340,
                   request: details,
                 ),
                 Expanded(
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: kIsWeb ? 1100 : 1.sw,
-                      ),
+                      constraints: LayoutService.contentConstraints(context),
                       child:
                           CustomTabbarViewApprovableDetails(details: details),
                     ),
                   ),
                 ),
-                if (kIsWeb) const SizedBox(height: 20),
                 ApprovableBottomActionBar(
                   details: details,
                   type: widget.type,

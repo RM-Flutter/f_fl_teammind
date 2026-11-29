@@ -1,3 +1,5 @@
+import 'package:app_test/core/widgets/app_responsive_grid.widget.dart';
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:app_test/core/constants/app_colors.dart';
 import 'package:app_test/core/constants/app_strings.dart';
 import 'package:app_test/core/widgets/app_bar_with_bookmark.widget.dart';
@@ -355,17 +357,33 @@ class _SelectSmartCardTemplateScreenState
               children: [
                 const SizedBox(height: 16),
                 Expanded(
-                  child: PageView.builder(
-                    controller: _pageController,
-                    itemCount: templates.length,
-                    onPageChanged: (index) =>
-                        setState(() => selectedTemplateIndex = index),
-                    itemBuilder: (context, index) {
-                      return _buildTemplateCard(templates[index], index);
-                    },
-                  ),
+                  child: LayoutService.isExpanded(context)
+                      // Wide windows: all the templates at once, tap one to select it.
+                      ? SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+                          child: AppResponsiveGrid(
+                            expanded: 4,
+                            children: [
+                              for (var i = 0; i < templates.length; i++)
+                                GestureDetector(
+                                  onTap: () => setState(() => selectedTemplateIndex = i),
+                                  child: _buildTemplateCard(templates[i], i),
+                                ),
+                            ],
+                          ),
+                        )
+                      : PageView.builder(
+                          controller: _pageController,
+                          itemCount: templates.length,
+                          onPageChanged: (index) =>
+                              setState(() => selectedTemplateIndex = index),
+                          itemBuilder: (context, index) {
+                            return _buildTemplateCard(templates[index], index);
+                          },
+                        ),
                 ),
                 const SizedBox(height: 12),
+                if (!LayoutService.isExpanded(context))
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(templates.length, (index) {

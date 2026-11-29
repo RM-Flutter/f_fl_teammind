@@ -91,9 +91,7 @@ abstract class AppThemeService {
           // --> used
             fontWeight: FontWeight.w700,
             fontSize: AppSizes.s24,
-            color: Colors.white,
-            // تحسين الخطوط في الويب
-            letterSpacing: kIsWeb && !LocalizationService.isArabic(context: context) ? 0.3 : null),
+            color: Colors.white),
         headlineMedium: TextStyle(
           // --> used
             letterSpacing:
@@ -112,9 +110,7 @@ abstract class AppThemeService {
           // --> used for the title of modal sheet
             fontWeight: FontWeight.bold,
             fontSize: AppSizes.s20,
-            color: Color(AppColors.secondaryButton),
-            // تحسين الخطوط في الويب
-            letterSpacing: kIsWeb && !LocalizationService.isArabic(context: context) ? 0.5 : null),
+            color: Color(AppColors.secondaryButton)),
         bodySmall: TextStyle(
           // --> used
           fontWeight: FontWeight.w400,

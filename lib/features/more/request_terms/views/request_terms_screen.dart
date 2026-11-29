@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:app_test/core/utils/app_styles.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:app_test/core/constants/app_colors.dart';
@@ -40,9 +41,7 @@ class _RequestTermsScreenState extends State<RequestTermsScreen> {
         onRefresh: () async => await viewModel.getRequestTypes(context: context),
         body: Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: kIsWeb ? 1100 : double.infinity,
-            ),
+            constraints: LayoutService.contentConstraints(context),
             child: Padding(
               padding: EdgeInsets.all(AppSizes.s12),
               child: Consumer<RequestTermsViewModel>(

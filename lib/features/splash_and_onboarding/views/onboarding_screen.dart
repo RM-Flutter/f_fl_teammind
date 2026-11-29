@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'dart:ui' as ui;
 
 import 'package:app_test/core/constants/app_images.dart';
@@ -62,7 +63,9 @@ class OnBoardingScreen extends StatelessWidget {
 
   /// First image of the slide (web or mobile), or a bundled fallback.
   static String _imageFor(Map<String, dynamic> data, int index) {
-    final imagesList = data[kIsWeb ? 'web_image' : 'image'];
+    final imagesList = (data['image'] is List && (data['image'] as List).isNotEmpty)
+        ? data['image']
+        : data['web_image'];
     if (imagesList is List && imagesList.isNotEmpty) {
       final first = imagesList[0];
       if (first is Map && first['file'] != null) {
@@ -170,13 +173,13 @@ class _OnboardingFooter extends StatelessWidget {
       alignment: Alignment.bottomCenter,
       child: SafeArea(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: kIsWeb ? 600 : double.infinity),
+          constraints: LayoutService.contentConstraints(context),
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
-              kIsWeb ? 24 : 24.w,
+              24.w,
               0,
-              kIsWeb ? 24 : 24.w,
-              kIsWeb ? 24 : 20.h,
+              24.w,
+              20.h,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -201,12 +204,12 @@ class _OnboardingFooter extends StatelessWidget {
                             style: AppStyles.heading(context).copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
-                              fontSize: kIsWeb ? 30 : 28.sp,
+                              fontSize: 28.sp,
                               height: 1.15,
                             ),
                           ),
                         if (title.isNotEmpty && info.isNotEmpty)
-                          SizedBox(height: kIsWeb ? 10 : 8.h),
+                          SizedBox(height: 8.h),
                         if (info.isNotEmpty)
                           Text(
                             info,
@@ -214,7 +217,7 @@ class _OnboardingFooter extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppStyles.greyContent(context).copyWith(
                               color: Colors.white.withOpacity(0.9),
-                              fontSize: kIsWeb ? 15 : 13.sp,
+                              fontSize: 13.sp,
                               height: 1.4,
                             ),
                           ),
@@ -222,7 +225,7 @@ class _OnboardingFooter extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(width: kIsWeb ? 16 : 16.w),
+                SizedBox(width: 16.w),
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -231,9 +234,9 @@ class _OnboardingFooter extends StatelessWidget {
                           items.isEmpty ? 0 : (index + 1) / items.length,
                       onTap: () => viewModel.goNext(context),
                     ),
-                    SizedBox(height: kIsWeb ? 14 : 14.h),
+                    SizedBox(height: 14.h),
                     _PageDots(count: items.length, current: index),
-                    SizedBox(height: kIsWeb ? 6 : 6.h),
+                    SizedBox(height: 6.h),
                     TextButton(
                       onPressed: () => viewModel.skip(context),
                       style: TextButton.styleFrom(
@@ -246,7 +249,7 @@ class _OnboardingFooter extends StatelessWidget {
                         AppStrings.skip.tr().toUpperCase(),
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: kIsWeb ? 12 : 11.sp,
+                          fontSize: 11.sp,
                           fontWeight: FontWeight.w500,
                           letterSpacing: 0.5,
                         ),

@@ -323,9 +323,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
           },
           body: Center(
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                  maxWidth: kIsWeb ? 1100 : 1.sw
-              ),
+              constraints: LayoutService.contentConstraints(context),
               child: Container(
                 alignment: Alignment.topCenter,
                 // TemplatePage puts the body in a ListView (unbounded height), so size it to the

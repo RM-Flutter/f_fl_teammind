@@ -73,7 +73,7 @@ class _LangSettingScreensState extends State<LangSettingScreens> {
               alignment: Alignment.center,
               child: SizedBox(
                   height: 1.sh,
-                  width: kIsWeb ? 1100 : 1.sw,
+                  width: 1.sw,
                   child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 20),
                       child: Column(

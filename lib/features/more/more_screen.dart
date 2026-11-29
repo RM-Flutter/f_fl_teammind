@@ -1,3 +1,4 @@
+import 'package:app_test/core/constants/app_sizes.dart';
 import 'package:app_test/core/widgets/profile_avatar_menu_widget.dart';
 import 'package:app_test/core/utils/app_styles.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -94,13 +95,17 @@ class _MoreScreenState extends State<MoreScreen> {
 
     return Consumer<HomeController>(
       builder: (context, value, child) {
-        return Stack(alignment: Alignment.center, children: [
+        final safeTop = MediaQuery.paddingOf(context).top;
+        // Where the white card starts; the avatar straddles this line.
+        final cardTop = safeTop + AppSizes.moreHeaderBelowSafeArea;
+        const avatar = AppSizes.moreAvatar;
+        return Stack(alignment: Alignment.topCenter, children: [
           Container(
-            padding: EdgeInsets.zero,
             alignment: Alignment.topCenter,
             color: Color(AppColors.secondaryButton),
             child: SizedBox(
-              height: MediaQuery.sizeOf(context).height * 0.25,
+              height: cardTop + AppRadius.xl,
+              width: double.infinity,
               child: Image.asset(
                 "assets/images/png/more_back.png",
                 fit: BoxFit.cover,
@@ -108,9 +113,8 @@ class _MoreScreenState extends State<MoreScreen> {
             ),
           ),
           Positioned.fill(
-            top: MediaQuery.sizeOf(context).height * 0.25,
+            top: cardTop,
             child: Container(
-              // height: MediaQuery.sizeOf(context).height * 0.66,
               decoration: ShapeDecoration(
                 gradient: LinearGradient(
                   begin: const Alignment(0, 0),
@@ -120,7 +124,7 @@ class _MoreScreenState extends State<MoreScreen> {
                     Color(AppColors.cardBackground)
                   ],
                 ),
-                shape: RoundedRectangleBorder(
+                shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(AppRadius.xl),
                     topRight: Radius.circular(AppRadius.xl),
@@ -129,13 +133,44 @@ class _MoreScreenState extends State<MoreScreen> {
               ),
               child: Column(
                 children: [
-                  SizedBox(
-                    height: MediaQuery.sizeOf(context).height * 0.14,
+                  // Room for the lower half of the avatar, then name and job title.
+                  const SizedBox(height: avatar / 2 + AppSpacing.md),
+                  Padding(
+                    padding: AppSpacing.pagePadding,
+                    child: Text(
+                      (gCache['name'] ?? '').toString(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: AppStyles.heading(context).copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
+                  if ((gCache['job_title'] ?? '').toString().isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Padding(
+                      padding: AppSpacing.pagePadding,
+                      child: Text(
+                        gCache['job_title'].toString(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: AppStyles.greyContent(context).copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.lg),
                   Expanded(
                     child: Padding(
                       padding: EdgeInsets.zero,
                       child: ListView(
+                        // A ListView adds the status-bar height on top by itself; this page already sits below it.
+                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
                         children: [
                           DefaultListTile(
                             title: AppStrings.teamMindAssistant.tr(),
@@ -760,89 +795,61 @@ class _MoreScreenState extends State<MoreScreen> {
             ),
           ),
           Positioned(
-            top: MediaQuery.sizeOf(context).height * 0.15,
-            child: Column(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  child: ProfileAvatarMenuWidget(
-                    employeeProfileId: gCache?['employee_profile_id'],
-                    child: kIsWeb
-                        ? Image.network(
-                            (gCache != null)
-                                ? gCache['photo'] ?? ""
-                                : "https://th.bing.com/th/id/OIP.NV-x3Km5_nHK2ZcRuqV5OgHaHa?rs=1&pid=ImgDetMain",
-                            fit: BoxFit.cover,
-                            height: 124,
-                            width: 124,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Container(
-                              color: Colors.grey[200],
-                              height: 124,
-                              width: 124,
-                              child: Icon(
-                                Icons.person,
-                                size: 64,
-                                color: Colors.grey[400],
-                              ),
-                            ),
-                          )
-                        : CachedNetworkImage(
-                            imageUrl: (gCache != null)
-                                ? gCache['photo'] ?? ""
-                                : "https://th.bing.com/th/id/OIP.NV-x3Km5_nHK2ZcRuqV5OgHaHa?rs=1&pid=ImgDetMain",
-                            fit: BoxFit.cover,
-                            height: 124,
-                            width: 124,
-                            placeholder: (context, url) =>
-                                ShimmerAnimatedLoading(
-                              width: 63.0,
-                              height: 63,
-                              circularRaduis: 63,
-                            ),
-                            errorWidget: (context, url, error) => Container(
-                              color: Colors.grey[200],
-                              child: Icon(
-                                Icons.person,
-                                size: 64,
-                                color: Colors.grey[400],
-                              ),
+            top: cardTop - avatar / 2,
+            child: Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 3),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                child: ProfileAvatarMenuWidget(
+                  employeeProfileId: gCache?['employee_profile_id'],
+                  child: kIsWeb
+                      ? Image.network(
+                          (gCache != null)
+                              ? gCache['photo'] ?? ""
+                              : "https://th.bing.com/th/id/OIP.NV-x3Km5_nHK2ZcRuqV5OgHaHa?rs=1&pid=ImgDetMain",
+                          fit: BoxFit.cover,
+                          height: avatar,
+                          width: avatar,
+                          errorBuilder: (context, error, stackTrace) =>
+                              Container(
+                            color: Colors.grey[200],
+                            height: avatar,
+                            width: avatar,
+                            child: Icon(
+                              Icons.person,
+                              size: 48,
+                              color: Colors.grey[400],
                             ),
                           ),
-                  ),
+                        )
+                      : CachedNetworkImage(
+                          imageUrl: (gCache != null)
+                              ? gCache['photo'] ?? ""
+                              : "https://th.bing.com/th/id/OIP.NV-x3Km5_nHK2ZcRuqV5OgHaHa?rs=1&pid=ImgDetMain",
+                          fit: BoxFit.cover,
+                          height: avatar,
+                          width: avatar,
+                          placeholder: (context, url) => ShimmerAnimatedLoading(
+                            width: avatar,
+                            height: avatar,
+                            circularRaduis: avatar,
+                          ),
+                          errorWidget: (context, url, error) => Container(
+                            color: Colors.grey[200],
+                            child: Icon(
+                              Icons.person,
+                              size: 48,
+                              color: Colors.grey[400],
+                            ),
+                          ),
+                        ),
                 ),
-                SizedBox(height: 15),
-                Container(
-                  alignment: Alignment.center,
-                  padding: EdgeInsets.symmetric(horizontal: 50),
-                  width: MediaQuery.sizeOf(context).width,
-                  child: Text(
-                    (gCache['name'] ?? '').toUpperCase(),
-                    maxLines: 1,
-                    textAlign: TextAlign.center,
-                    style: AppStyles.heading(context).copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 8),
-                Container(
-                  alignment: Alignment.center,
-                  width: MediaQuery.sizeOf(context).width * 0.5,
-                  child: Text(
-                    gCache['job_title'] ?? "",
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    style: AppStyles.greyContent(context).copyWith(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                )
-              ],
+              ),
             ),
-          )
+          ),
         ]);
       },
     );

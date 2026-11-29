@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'dart:convert';
 import 'package:app_test/core/helpers/package_helper.dart';
 
@@ -151,13 +152,12 @@ class HomeAppbarWidget extends StatelessWidget {
                       children: [
                         Icon(Icons.warning, color: Colors.red, size: 24),
                         SizedBox(width: 8),
-                        SizedBox(
-                          width: MediaQuery.sizeOf(context).width * 0.6,
+                        Expanded(
                           child: Text(
                             getVerificationStatus(us1Cache),   style: AppStyles.redContent(context).copyWith(fontSize: 14),
                           ),
                         ),
-                        const Spacer(),
+                        SizedBox(width: 8),
                         Text(AppStrings.activeNow.tr(), style: AppStyles.greenContent(context).copyWith(fontSize: 12)),
                       ],
                     ),
@@ -296,9 +296,7 @@ class HomeAppbarWidget extends StatelessWidget {
                         if (PackageHelper.hasPackage('emp-requests'))
                           Center(
                             child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                  maxWidth: kIsWeb ? 1100 : double.infinity
-                              ),
+                              constraints: LayoutService.contentConstraints(context),
                               child: VacationListWidget(
                                 requests: requests,
                                 tap: true,

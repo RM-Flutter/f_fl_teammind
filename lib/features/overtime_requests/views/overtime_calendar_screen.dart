@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -122,7 +123,7 @@ class OvertimeCalendarScreen extends StatelessWidget {
             body: SingleChildScrollView(
               child: Center(
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: kIsWeb ? 1100 : 1.sw),
+                  constraints: LayoutService.contentConstraints(context),
                   child: Padding(
                     padding: const EdgeInsets.all(12),
                     child: Column(

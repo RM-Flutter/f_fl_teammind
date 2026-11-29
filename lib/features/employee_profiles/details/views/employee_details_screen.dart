@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'dart:convert';
 import 'package:app_test/core/helpers/package_helper.dart';
 
@@ -164,9 +165,7 @@ class _EmployeeDetailsScreenState extends State<EmployeeDetailsScreen> {
                     Expanded(
                       child: Center(
                         child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                              maxWidth: kIsWeb ? 1100 : double.infinity
-                          ),
+                          constraints: LayoutService.contentConstraints(context),
                           child: Padding(
                             padding: EdgeInsets.symmetric(
                                 horizontal: AppSizes.s8,
@@ -293,9 +292,7 @@ class _EmployeeDetailsScreenState extends State<EmployeeDetailsScreen> {
                     )
                   else Center(
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                          maxWidth: kIsWeb ? 1100 : double.infinity
-                      ),
+                      constraints: LayoutService.contentConstraints(context),
                       child: ContactsSectionWidget(
                           employee:
                           viewModel.employee),

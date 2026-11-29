@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:app_test/core/constants/app_colors.dart';
 import 'package:app_test/core/utils/app_styles.dart';
 import 'package:app_test/core/widgets/template_page.widget.dart';
@@ -26,9 +27,7 @@ class ReportsCatalogScreen extends StatelessWidget {
             onRefresh: () async => viewModel.fetchCatalog(context),
             body: Center(
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: kIsWeb ? 1100 : double.infinity,
-                ),
+                constraints: LayoutService.contentConstraints(context),
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: _buildBody(context, viewModel),

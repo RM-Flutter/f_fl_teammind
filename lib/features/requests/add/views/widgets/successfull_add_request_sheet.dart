@@ -19,22 +19,14 @@ class SuccessfullAddRequestSheet extends StatelessWidget {
   SuccessfullAddRequestSheet({this.title, this.onTap});
   @override
   Widget build(BuildContext context) {
-    const isWeb = kIsWeb;
     return Consumer<HomeController>(builder: (context, value, child) {
       return Container(
-        height: isWeb ? 0.4.sh : 0.5.sh,
-        width: isWeb ? null : 0.99.sw,
-        constraints: isWeb
-            ? BoxConstraints(
-          maxHeight: 0.6.sh,
-          maxWidth: 500,
-        )
-            : null,
+        height: 0.5.sh,
+        width: 0.99.sw,
+        constraints: const BoxConstraints(maxWidth: 600),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: isWeb
-              ? BorderRadius.circular(AppRadius.xl)
-              : BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
         ),
         child: Column(
           children: [

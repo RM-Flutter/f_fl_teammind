@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:app_test/core/widgets/approvable_card_widget.dart';
@@ -226,9 +227,7 @@ class _SalaryAdvanceListScreenState extends State<SalaryAdvanceListScreen> {
 
     return Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: kIsWeb ? 1100 : double.infinity,
-        ),
+        constraints: LayoutService.contentConstraints(context),
         child: Padding(
           padding: EdgeInsets.all(AppSizes.s12),
           child: RefreshIndicator.adaptive(

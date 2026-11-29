@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'dart:convert';
 
@@ -116,9 +117,7 @@ class _AddRewardAndPenaltyScreenState extends State<AddRewardAndPenaltyScreen> {
             body: SingleChildScrollView(
               child: Center(
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                      maxWidth: kIsWeb ? 1100 : double.infinity
-                  ),
+                  constraints: LayoutService.contentConstraints(context),
                   child: Padding(
                     padding: EdgeInsets.symmetric(
                         vertical: AppSizes.s16, horizontal: AppSizes.s12),

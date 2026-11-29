@@ -44,17 +44,20 @@ class HomeAppbarLoading extends StatelessWidget {
             ],
           ),
           gapH32,
-          Row(
-              children: List.generate(
-                  3,
-                  (index) => Padding(
-                      padding: const EdgeInsets.only(right: AppSizes.s12),
-                      child: ShimmerAnimatedLoading(
-                        width: (LayoutService.getWidth(context) -
-                                (AppSizes.s32 + ((AppSizes.s12) * 3))) /
-                            3,
-                        height: AppSizes.s120,
-                      ))))
+          // As many placeholders as balance cards fit: 3 on phones, 4 / 6 on wider windows.
+          Builder(builder: (context) {
+            final columns = LayoutService.columns(context, compact: 3, medium: 4, expanded: 6);
+            return Row(
+              children: [
+                for (var i = 0; i < columns; i++) ...[
+                  if (i > 0) const SizedBox(width: AppSizes.s12),
+                  const Expanded(
+                    child: ShimmerAnimatedLoading(height: AppSizes.s120),
+                  ),
+                ],
+              ],
+            );
+          }),
         ],
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:app_test/core/widgets/app_responsive_grid.widget.dart';
 import 'dart:convert';
 
 import 'package:app_test/core/constants/app_colors.dart';
@@ -345,7 +346,7 @@ class _SmartCardScreenState extends State<SmartCardScreen> {
                         ),
                       )
                     else
-                      Column(
+                      AppResponsiveGrid(
                         children: vm.myCompanies
                             .map(
                               (c) => _buildCompanyCard(
@@ -431,23 +432,21 @@ class _SmartCardScreenState extends State<SmartCardScreen> {
                       ),
                     ),
                     const SizedBox(height: 15),
-                    Row(
+                    AppResponsiveGrid(
+                      compact: 2,
+                      medium: 3,
+                      expanded: 4,
                       children: [
-                        Expanded(
-                          child: buildActionCard(
+                        buildActionCard(
                             icon: "assets/images/svg/downloadQr.svg",
                             label: AppStrings.premiumSmartCard.tr(),
                             onTap: () => _showInfoBottomSheet(AppStrings.premiumSmartCardSheetMessage, isFromPremiumSmartCard: true),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: buildActionCard(
+                        buildActionCard(
                             icon: "assets/images/svg/updateInfo.svg",
                             label: AppStrings.nfcCards.tr(),
                             onTap: () => _showInfoBottomSheet(AppStrings.nfcCardsSheetMessage, isFromPremiumSmartCard: false),
                           ),
-                        ),
                       ],
                     ),
                   ],
@@ -711,8 +710,8 @@ class _SmartCardScreenState extends State<SmartCardScreen> {
     final name = company['name']?.toString() ?? '';
     final companyId = company['id'] as int?;
 
+    // No margin: the grid around it puts the gap between cards.
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.lg),

@@ -1,3 +1,4 @@
+import 'package:app_test/core/widgets/app_responsive_grid.widget.dart';
 import 'dart:ui' as ui;
 import 'dart:convert';
 import 'package:app_test/core/constants/app_colors.dart';
@@ -486,43 +487,31 @@ class _SmartCardCompanyDetailScreenState
                       ),
                     ),
                     const SizedBox(height: 24),
-                    Row(
+                    AppResponsiveGrid(
+                      compact: 2,
+                      medium: 2,
+                      expanded: 4,
                       children: [
-                        Expanded(
-                          child: buildActionCard(
+                        buildActionCard(
                             icon: "assets/images/svg/updateInfo.svg",
                             label: AppStrings.updateCompanyInfo.tr(),
                             onTap: _navigateToUpdateCompanyInfo,
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: buildActionCard(
+                        buildActionCard(
                             icon: "assets/images/svg/selectTemp.svg",
                             label: AppStrings.selectTemplate.tr(),
                             onTap: _navigateToSelectTemplate,
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: buildActionCard(
+                        buildActionCard(
                             icon: "assets/images/svg/copyLink.svg",
                             label: AppStrings.copyProfileLink.tr(),
                             onTap: _showCopyProfileLinkSheet,
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: buildActionCard(
+                        buildActionCard(
                             icon: "assets/images/svg/downloadQr.svg",
                             label: AppStrings.downloadQrCode.tr(),
                             onTap: _showDownloadQrSheet,
                           ),
-                        ),
                       ],
                     ),
                     const SizedBox(height: 32),
@@ -545,7 +534,7 @@ class _SmartCardCompanyDetailScreenState
                         ),
                       ),
                       const SizedBox(height: 16),
-                      ...vm.companyEmployees.map(
+                      AppResponsiveGrid(children: vm.companyEmployees.map(
                         (e) => _buildEmployeeCard(
                           e,
                           onTap: () async {
@@ -565,7 +554,7 @@ class _SmartCardCompanyDetailScreenState
                             }
                           },
                         ),
-                      ),
+                      ).toList()),
                       ],
                   ],
                 ),
@@ -586,7 +575,6 @@ class _SmartCardCompanyDetailScreenState
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
         width: double.infinity,
-        margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
           color: Colors.white,

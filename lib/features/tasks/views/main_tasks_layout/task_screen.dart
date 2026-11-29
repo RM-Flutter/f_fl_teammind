@@ -140,9 +140,7 @@ class _TaskScreenState extends State<TaskScreen> {
           },
           body: Center(
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: kIsWeb ? 1100 : double.infinity,
-              ),
+              constraints: LayoutService.contentConstraints(context),
               child: Column(
                 children: [
                   Padding(

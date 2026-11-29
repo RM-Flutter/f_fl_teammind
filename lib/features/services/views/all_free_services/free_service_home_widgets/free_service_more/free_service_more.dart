@@ -1,3 +1,6 @@
+import 'package:app_test/core/utils/app_styles.dart';
+import 'package:app_test/core/constants/app_sizes.dart';
+import 'package:app_test/core/services/layout_service.dart';
 import 'dart:convert';
 
 import 'package:app_test/features/home/controllers/home_controller.dart';
@@ -63,16 +66,22 @@ class _FreeServiceMoreScreenState extends State<FreeServiceMoreScreen> {
 
     return Consumer<HomeController>(
       builder: (context, value, child) {
+        // Same layout as the More tab: fixed header height, avatar on the card's edge.
+        final safeTop = MediaQuery.paddingOf(context).top;
+        final cardTop = safeTop + AppSizes.moreHeaderBelowSafeArea;
+        const avatar = AppSizes.moreAvatar;
+        final name = (gCache?['name'] ?? '').toString();
+        final job = (gCache?['job_title'] ?? '').toString();
         return Scaffold(
           body: Stack(
-              alignment: Alignment.center,
+              alignment: Alignment.topCenter,
               children: [
                 Container(
-                  padding: EdgeInsets.zero,
                   alignment: Alignment.topCenter,
                   color: Color(AppColors.secondaryButton),
                   child: SizedBox(
-                    height: MediaQuery.sizeOf(context).height * 0.25,
+                    height: cardTop + AppRadius.xl,
+                    width: double.infinity,
                     child: Image.asset(
                       "assets/images/png/more_back.png",
                       fit: BoxFit.cover,
@@ -80,9 +89,8 @@ class _FreeServiceMoreScreenState extends State<FreeServiceMoreScreen> {
                   ),
                 ),
                 Positioned.fill(
-                  top: MediaQuery.sizeOf(context).height * 0.25,
+                  top: cardTop,
                   child: Container(
-                    // height: MediaQuery.sizeOf(context).height * 0.66,
                     decoration: ShapeDecoration(
                       gradient: LinearGradient(
                         begin: const Alignment(0, 0),
@@ -98,19 +106,45 @@ class _FreeServiceMoreScreenState extends State<FreeServiceMoreScreen> {
                     ),
                     child: Column(
                       children: [
-                        SizedBox(
-                          height: MediaQuery.sizeOf(context).height * 0.10,
-                        ),
+                        // Room for the lower half of the avatar, then name and job title.
+                        const SizedBox(height: avatar / 2 + AppSpacing.md),
+                        if (name.isNotEmpty)
+                          Padding(
+                            padding: AppSpacing.pagePadding,
+                            child: Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: AppStyles.heading(context)
+                                  .copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        if (job.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Padding(
+                            padding: AppSpacing.pagePadding,
+                            child: Text(
+                              job,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: AppStyles.greyContent(context)
+                                  .copyWith(fontSize: 12, fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: AppSpacing.lg),
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 15),
                             child: ListView(
+                              // A ListView adds the status-bar height on top by itself.
+                              padding: const EdgeInsets.only(bottom: AppSpacing.md),
                               children: [
                                 Center(
                                   child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: kIsWeb ? 1070 : double.infinity,
-                                    ),
+                                    constraints: LayoutService.contentConstraints(context),
                                     child: Container(
                                       padding: const EdgeInsetsDirectional.only(start: 16),
                                       alignment: LocalizationService.isArabic(context: context)? Alignment.centerRight:Alignment.centerLeft,
@@ -172,9 +206,7 @@ class _FreeServiceMoreScreenState extends State<FreeServiceMoreScreen> {
                               const SizedBox(height : 35),
                                 Center(
                                   child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: kIsWeb ? 1070 : double.infinity,
-                                    ),
+                                    constraints: LayoutService.contentConstraints(context),
                                     child: Container(
                                       padding: const EdgeInsetsDirectional.only(start: 16),
                                       alignment: LocalizationService.isArabic(context: context)? Alignment.centerRight:Alignment.centerLeft,
@@ -255,77 +287,36 @@ class _FreeServiceMoreScreenState extends State<FreeServiceMoreScreen> {
                   ),
                 ),
                 Positioned(
-                  top: MediaQuery.sizeOf(context).height * 0.15,
-                  child: Column(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                        child: GestureDetector(
-                          onTap:(){
-                            context.pushNamed(AppRoutes.personalProfile.name,
-                                pathParameters: {'lang': context.locale.languageCode,
-                                });
-                          },
-                          child: CachedNetworkImage(
-                              imageUrl:(gCache != null)? gCache['photo'] : "https://th.bing.com/th/id/OIP.NV-x3Km5_nHK2ZcRuqV5OgHaHa?rs=1&pid=ImgDetMain",
-                              fit: BoxFit.cover,
-                              height: 124,
-                              width: 124,
-                              placeholder: (context, url) => const ShimmerAnimatedLoading(
-                                width: 63.0,
-                                height: 63,
-                                circularRaduis: 63,
-                              ),
-                              errorWidget: (context, url, error) => const Icon(
-                                Icons.image_not_supported_outlined,
-                              )),
-                        ),
+                  top: cardTop - avatar / 2,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 3),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      child: GestureDetector(
+                        onTap:(){
+                          context.pushNamed(AppRoutes.personalProfile.name,
+                              pathParameters: {'lang': context.locale.languageCode,
+                              });
+                        },
+                        child: CachedNetworkImage(
+                            imageUrl:(gCache != null)? gCache['photo'] : "https://th.bing.com/th/id/OIP.NV-x3Km5_nHK2ZcRuqV5OgHaHa?rs=1&pid=ImgDetMain",
+                            fit: BoxFit.cover,
+                            height: avatar,
+                            width: avatar,
+                            placeholder: (context, url) => const ShimmerAnimatedLoading(
+                              width: avatar,
+                              height: avatar,
+                              circularRaduis: avatar,
+                            ),
+                            errorWidget: (context, url, error) => const Icon(
+                              Icons.image_not_supported_outlined,
+                            )),
                       ),
-                      const SizedBox(height: 15),
-                     if(gCache != null) Container(
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(horizontal: 50),
-                        width: MediaQuery.sizeOf(context).width * 1,
-                        child: Text(
-                          (gCache['name'] ?? '').toUpperCase(),
-                          maxLines: 1,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(
-                            color: Color(AppColors.secondaryButton),
-                            // fontSize: 16,
-          
-                            // fontWeight: FontWeight.w700,
-                            // height: 0,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                     if(gCache != null) Text(
-                        gCache['job_title'] ?? "",
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(
-                          color: const Color(AppColors.grey4F),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          // height: 0,
-                        ),
-          
-                        //      TextStyle(
-                        // color: Color(0xFF4F4F4F),
-                        // fontSize: 10,
-                        //   fontFamily: 'Bai Jamjuree',
-                        //   fontWeight: FontWeight.w500,
-                        //   height: 0,
-                        // ),
-                      )
-                    ],
+                    ),
                   ),
-          
                 )
               ]
           ),
@@ -351,9 +342,7 @@ class DefaultListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: kIsWeb ? 1100 : double.infinity,
-        ),
+        constraints: LayoutService.contentConstraints(context),
         child: Column(
           children: [
             Container(

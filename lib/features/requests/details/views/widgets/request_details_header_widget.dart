@@ -287,9 +287,7 @@ class _RequestDetailsHeaderWidgetState extends State<RequestDetailsHeaderWidget>
           ),
           child: Center(
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                  maxWidth: kIsWeb ? 1100 : 1.sw
-              ),
+              constraints: LayoutService.contentConstraints(context),
               child: Column(
                 children: [
                   Builder(builder: (context) {
@@ -675,7 +673,7 @@ class _RequestDetailsHeaderWidgetState extends State<RequestDetailsHeaderWidget>
                         ],
                       ),
                     ),
-                  SizedBox(height: 12),
+                  SizedBox(height: kIsWeb ? 24 : 12),
                 ],
               ),
             ),

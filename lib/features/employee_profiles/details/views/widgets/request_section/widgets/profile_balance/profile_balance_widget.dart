@@ -35,7 +35,21 @@ class ProfileBalanceWidget extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    List<Widget> balanceWidgets = balance!
+    final screenWidth = LayoutService.getWidth(context);
+    final gap = (paddingBetweenVocations ?? AppSizes.s12).w;
+    const horizontalPad = AppSizes.s32;
+    final mobileBaseWidth = screenWidth.clamp(320.0, 430.0);
+    final minItemWidth = (mobileBaseWidth - (horizontalPad + gap * 2)) / 3;
+
+    // Cards share the row width, never narrower than a phone's three-per-row card.
+    double getResponsiveItemWidth(int itemCount) {
+      final count = itemCount > 0 ? itemCount : 3;
+      final distributedWidth =
+          (screenWidth - horizontalPad - gap * (count - 1)) / count;
+      return distributedWidth > minItemWidth ? distributedWidth : minItemWidth;
+    }
+
+    final filteredBalances = balance!
         .where((bal) {
           final bool isTaken = bal.max == -1 && bal.available == -1;
           if (!isTaken) {
@@ -46,7 +60,11 @@ class ProfileBalanceWidget extends StatelessWidget {
           }
           return true;
         })
-        .toList()
+        .toList();
+
+    final itemWidth = getResponsiveItemWidth(filteredBalances.length);
+
+    List<Widget> balanceWidgets = filteredBalances
         .asMap()
         .entries
         .map((entry) {
@@ -60,6 +78,7 @@ class ProfileBalanceWidget extends StatelessWidget {
           empDepartmentId: empDepartmentId,
           sectionPadding: sectionPadding,
           paddingBetweenVocations: paddingBetweenVocations,
+          cardWidth: itemWidth,
           employeeId: employeeId,
           requestTypeId: index.toString(), // 👈 Pass index as the key
         ),
@@ -80,11 +99,7 @@ class ProfileBalanceWidget extends StatelessWidget {
                   (index) => Padding(
                       padding: EdgeInsets.only(right: paddingBetweenVocations!.w),
                       child: ShimmerAnimatedLoading(
-                        width: (LayoutService.getWidth(context) -
-                                (AppSizes.s32 +
-                                    ((paddingBetweenVocations ?? AppSizes.s0).w *
-                                        3))) /
-                            3,
+                        width: getResponsiveItemWidth(3),
                         height: AppSizes.s120,
                       )))
               : balanceWidgets,
@@ -100,6 +115,7 @@ class BalanceCard extends StatelessWidget {
   final double? sectionPadding;
   final Balance balance;
   final double? paddingBetweenVocations;
+  final double? cardWidth;
   final Widget? customBody;
   final String? employeeId;
   final String? empDepartmentId;
@@ -111,6 +127,7 @@ class BalanceCard extends StatelessWidget {
       this.sectionPadding,
       required this.balance,
       this.paddingBetweenVocations,
+      this.cardWidth,
       this.employeeId,
       this.empDepartmentId,
       this.requestTypeId,
@@ -119,27 +136,9 @@ class BalanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     double getResponsiveItemWidth(BuildContext context, {double? paddingBetweenVocations}) {
-      final screenWidth = LayoutService.getWidth(context);
-      int crossAxisCount;
-
-      if (kIsWeb) {
-        if (screenWidth > 1400) {
-          crossAxisCount = 6; // شاشات كبيرة جدًا
-        } else if (screenWidth > 1000) {
-          crossAxisCount = 5; // لابتوب
-        } else {
-          crossAxisCount = 4; // تابلت أو شاشة صغيرة
-        }
-      } else {
-        if (screenWidth > 600) {
-          crossAxisCount = 4; // تابلت
-        } else {
-          crossAxisCount = 3; // موبايل
-        }
-      }
-
+      final effectiveWidth = LayoutService.getWidth(context).clamp(320.0, 430.0);
       final totalPadding = AppSizes.s32 + ((paddingBetweenVocations ?? AppSizes.s0).w * 2);
-      return (screenWidth - totalPadding) / crossAxisCount;
+      return (effectiveWidth - totalPadding) / 3;
     }
 
     bool isTaken = balance.max == -1 && balance.available == -1;
@@ -160,7 +159,7 @@ class BalanceCard extends StatelessWidget {
               height: LayoutService.getHeight(context) * 0.7)
           : null,
       child: Container(
-        width: getResponsiveItemWidth(context, paddingBetweenVocations: paddingBetweenVocations),
+        width: cardWidth ?? getResponsiveItemWidth(context, paddingBetweenVocations: paddingBetweenVocations),
         constraints: const BoxConstraints(minHeight: 140),
         padding: EdgeInsets.symmetric(vertical: 16, horizontal: 12),
         decoration: BoxDecoration(

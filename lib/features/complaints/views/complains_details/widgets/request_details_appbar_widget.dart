@@ -96,9 +96,7 @@ class RequestDetailsAppbarWidget extends StatelessWidget {
                       const SizedBox(height: 14),
                       Center(
                         child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: kIsWeb ? 1100 : double.infinity,
-                          ),
+                          constraints: LayoutService.contentConstraints(context),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
@@ -124,9 +122,7 @@ class RequestDetailsAppbarWidget extends StatelessWidget {
                                 children: [
                                   if (getOneRequestModel?.complain?.createdAt != null)
                                     SizedBox(
-                                      width: kIsWeb
-                                          ? MediaQuery.sizeOf(context).width * 0.1
-                                          : MediaQuery.sizeOf(context).width * 0.25,
+                                      width: MediaQuery.sizeOf(context).width * 0.25,
                                       child: Text(
                                         DateFormat(
                                           "dd/MM/yyyy",
@@ -159,9 +155,7 @@ class RequestDetailsAppbarWidget extends StatelessWidget {
                                       ),
                                       const SizedBox(width: 5),
                                       SizedBox(
-                                        width: kIsWeb
-                                            ? MediaQuery.sizeOf(context).width * 0.1
-                                            : MediaQuery.sizeOf(context).width * 0.2,
+                                        width: MediaQuery.sizeOf(context).width * 0.2,
                                         child: Text(
                                           getOneRequestModel?.complain?.pstatus?.tr().toUpperCase() ?? "",
                                           textAlign: TextAlign.center,
@@ -218,9 +212,7 @@ class RequestDetailsAppbarWidget extends StatelessWidget {
         Icon(iconData, color: Colors.white, size: 15),
         const SizedBox(width: 4),
         SizedBox(
-          width: kIsWeb
-              ? MediaQuery.sizeOf(context).width * 0.15
-              : MediaQuery.sizeOf(context).width * 0.28,
+          width: MediaQuery.sizeOf(context).width * 0.28,
           child: Text(
             targetName.toUpperCase(),
             textAlign: TextAlign.center,

@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 
 /// Constant sizes to be used in the app (paddings, gaps, rounded corners etc.)
 abstract class AppSizes {
+  // More screen
+  /// Height of the navy header under the status bar, up to where the white card starts.
+  static const double moreHeaderBelowSafeArea = 112;
+  static const double moreAvatar = 96;
+
   static const s0 = 0.0;
   static const s1 = 1.0;
   static const s2 = 2.0;
@@ -82,9 +87,12 @@ abstract class AppSizes {
 
   /// Login page vertical rhythm.
   static const loginContentWidth = 275.0;
-  static const loginTopSpacer = 119.0;
-  static const loginLogoTitleGap = 34.0;
-  static const loginTitleFormGap = 32.0;
+  static const loginSidePadding = 24.0;
+  static const loginMaxWidth = 420.0;
+  static const loginTopBarClearance = 40.0;
+  static const loginTopSpacer = 12.0;
+  static const loginLogoTitleGap = 20.0;
+  static const loginTitleFormGap = 24.0;
   static const loginSwitchFieldGap = 11.0;
   static const loginFieldGap = 12.0;
   static const loginAfterForgotGap = 26.0;

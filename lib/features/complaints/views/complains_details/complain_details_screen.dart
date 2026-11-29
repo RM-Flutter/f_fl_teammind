@@ -1,3 +1,4 @@
+import 'package:app_test/core/services/layout_service.dart';
 import 'package:app_test/features/complaints/controller/complaints_controller.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -86,9 +87,7 @@ class _ComplainDetailsScreenState extends State<ComplainDetailsScreen> {
             Padding(padding: EdgeInsets.symmetric(horizontal: 15),
              child: Center(
               child: ConstrainedBox(
-               constraints: BoxConstraints(
-                maxWidth: kIsWeb ? 1100 : double.infinity,
-               ),
+               constraints: LayoutService.contentConstraints(context),
                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
