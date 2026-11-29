@@ -273,9 +273,6 @@ class WuzzufApplyController extends ChangeNotifier {
       cvFileName: cvFileName ?? 'cv.pdf',
     );
     isSubmitting = false;
-    if (result.isSuccess || result.failure == WuzzufFailure.alreadyApplied) {
-      await WuzzufAppliedJobs.add(job.id);
-    }
     notifyListeners();
     return result;
   }
@@ -289,39 +286,5 @@ class WuzzufApplyController extends ChangeNotifier {
   static bool isValidUrl(String v) {
     final uri = Uri.tryParse(v.trim());
     return uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && uri.host.contains('.');
-  }
-}
-
-/// Jobs this user already applied to, kept on the device so the Apply button is
-/// disabled without waiting for the server's 409. The server is still the source of truth.
-abstract class WuzzufAppliedJobs {
-  static String get _key {
-    var userId = '';
-    try {
-      final user = CacheHelper.getString('US1');
-      if (user != null && user.isNotEmpty) {
-        final map = json.decode(user) as Map;
-        final data = map['data'] is Map ? map['data'] as Map : map;
-        userId = '${data['user_id'] ?? data['id'] ?? data['email'] ?? ''}';
-      }
-    } catch (_) {}
-    return 'wuzzuf_applied_jobs_$userId';
-  }
-
-  static Set<int> getAll() {
-    try {
-      final raw = CacheHelper.getString(_key);
-      if (raw == null || raw.isEmpty) return {};
-      return (json.decode(raw) as List).map((e) => int.tryParse('$e')).whereType<int>().toSet();
-    } catch (_) {
-      return {};
-    }
-  }
-
-  static bool contains(int jobId) => getAll().contains(jobId);
-
-  static Future<void> add(int jobId) async {
-    final all = getAll()..add(jobId);
-    await CacheHelper.setString(key: _key, value: json.encode(all.toList()));
   }
 }

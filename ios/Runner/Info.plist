@@ -61,7 +61,7 @@
 	<key>NSLocationAlwaysUsageDescription</key>
 	<string>Team Mind uses your location in the background to verify attendance and, while you track a request such as a field mission, to record its route.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Team Mind needs your location to access Wi-Fi information and verify attendance.</string>
+	<string>Team Mind uses your location to verify attendance (including Wi-Fi checks) and, while you track a request such as a field mission, to record its route.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Team Mind needs microphone access to record audio when capturing video and to hear your questions for the TeamMind assistant.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

@@ -155,7 +155,9 @@ class GroupTrackingMapController extends ChangeNotifier {
     departmentId = v(filters['depId']);
     departmentName = departmentId == null ? null : v(filters['depName']);
     page = 1;
-    selectedEmployeeId = null;
+    // Filtering on one employee also picks them (their card opens), so the list and the
+    // filter show the same person.
+    selectedEmployeeId = employeeId == null ? null : int.tryParse(employeeId!);
     load(context);
   }
 

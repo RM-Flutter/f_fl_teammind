@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_test/core/constants/app_colors.dart';
 import 'package:app_test/core/constants/app_design.dart';
 import 'package:app_test/core/constants/app_sizes.dart';
@@ -13,7 +15,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../controllers/wuzzuf_apply_controller.dart';
 import '../data/models/wuzzuf_job_model.dart';
 import '../data/repos/wuzzuf_repo.dart';
 import 'widgets/wuzzuf_common_widget.dart';
@@ -36,13 +37,14 @@ class _WuzzufJobDetailsScreenState extends State<WuzzufJobDetailsScreen> {
   WuzzufJobModel? _job;
   WuzzufFailure? _failure;
   bool _loading = true;
-  bool _applied = false;
+
+  /// From the API (`has_applied`); also true right after this user's application was sent.
+  bool get _applied => _job?.hasApplied ?? false;
 
   @override
   void initState() {
     super.initState();
     _job = widget.initialJob;
-    _applied = WuzzufAppliedJobs.contains(widget.jobId);
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
@@ -56,7 +58,8 @@ class _WuzzufJobDetailsScreenState extends State<WuzzufJobDetailsScreen> {
     setState(() {
       _loading = false;
       if (result.isSuccess) {
-        _job = result.data;
+        // Keep "applied" if it was already known (in case this response leaves the key out).
+        _job = _applied && result.data != null && !result.data!.hasApplied ? result.data!.copyWithApplied() : result.data;
       } else {
         _failure = result.failure;
       }
@@ -71,7 +74,9 @@ class _WuzzufJobDetailsScreenState extends State<WuzzufJobDetailsScreen> {
       extra: job,
     );
     if (!mounted) return;
-    setState(() => _applied = WuzzufAppliedJobs.contains(job.id));
+    if (sent == true) setState(() => _job = job.copyWithApplied());
+    // Sent, already applied (409) or closed: the server has the up-to-date state.
+    if (sent != null) unawaited(_load());
     if (sent == true) {
       AlertsService.success(
         context: context,

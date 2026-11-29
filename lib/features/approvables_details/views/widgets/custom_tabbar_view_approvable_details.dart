@@ -65,15 +65,26 @@ class CustomTabbarViewApprovableDetails extends StatelessWidget {
               height: 52,
               padding: const EdgeInsets.symmetric(
                   horizontal: AppSizes.s8, vertical: AppSizes.s6),
-              child: LayoutBuilder(builder: (context, constraints) {
-                // Tabs always split the bar equally; long labels shrink to fit.
+              child: Builder(builder: (context) {
+                final labels = [
+                  AppStrings.reason.tr(),
+                  AppStrings.managerResponse.tr(),
+                  AppStrings.information.tr(),
+                  if (_showTracking) 'tracking'.tr(),
+                ];
+                // Up to 3 tabs share the bar equally; more scroll, each as wide as its label.
+                final scrollable = labels.length > 3;
                 return TabBar(
                   dividerColor: Colors.transparent,
-                  indicatorPadding:
-                      const EdgeInsets.symmetric(horizontal: AppSizes.s4),
-                  isScrollable: false,
-                  tabAlignment: TabAlignment.fill,
-                  labelPadding: EdgeInsets.zero,
+                  indicatorPadding: scrollable
+                      ? EdgeInsets.zero
+                      : const EdgeInsets.symmetric(horizontal: AppSizes.s4),
+                  isScrollable: scrollable,
+                  tabAlignment:
+                      scrollable ? TabAlignment.start : TabAlignment.fill,
+                  labelPadding: scrollable
+                      ? const EdgeInsets.symmetric(horizontal: AppSizes.s16)
+                      : EdgeInsets.zero,
                   indicator: BoxDecoration(
                     color: Color(AppColors.buttons),
                     borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -84,58 +95,18 @@ class CustomTabbarViewApprovableDetails extends StatelessWidget {
                   unselectedLabelColor: Colors.white,
                   indicatorSize: TabBarIndicatorSize.tab,
                   tabs: [
-                    Tab(
-                      child: Align(
-                        alignment: Alignment.center,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            AppStrings.reason.tr(),
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Tab(
-                      child: Align(
-                        alignment: Alignment.center,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            AppStrings.managerResponse.tr(),
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Tab(
-                      child: Align(
-                        alignment: Alignment.center,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            AppStrings.information.tr(),
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (_showTracking)
+                    for (final label in labels)
                       Tab(
-                        child: Align(
-                          alignment: Alignment.center,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              'tracking'.tr(),
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                            ),
-                          ),
-                        ),
+                        child: scrollable
+                            ? Text(label, maxLines: 1)
+                            : Align(
+                                alignment: Alignment.center,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(label,
+                                      textAlign: TextAlign.center, maxLines: 1),
+                                ),
+                              ),
                       ),
                   ],
                 );

@@ -35,13 +35,14 @@ The app never decides on its own whether tracking may start: it shows Start when
   recorder in step with the server's `active_session_id`.
 - `controllers/group_tracking_map_controller.dart`: the group map. Live refreshes every 60 s;
   Today merges `live` and `history?mode=today` (same page, filters, order and `color_index`).
+  The employee picked from the coloured list is the employee preselected in the filter sheet, and filtering on one employee picks them.
 
 ## Screens and widgets
 | API doc screen | Where |
 |---|---|
 | 1. Requests list | Filter in `requests/main_request_layout/views/widgets/search_filter_widget.dart` (any / with / without / required missing), sent as `tracking=` by `RequestsViewModel`; badge on `core/widgets/approvable_card_widget.dart` |
 | 2. Request details, employee | `views/widgets/tracking_section_employee.dart` |
-| 3. Request details, manager / HR | `views/widgets/tracking_section_manager.dart`, which shows `TrackingApprovalWarning` when tracking is required and not started (only inside this tab, not in the bottom bar). After a successful Start / Stop the tab calls `onRequestChanged`, and `approvables_details` reloads the request silently (`ApprovableDetailsCubit.refreshDetails`) |
+| 3. Request details, manager / HR | `views/widgets/tracking_section_manager.dart`, which shows `TrackingApprovalWarning` when tracking is required and not started (only inside this tab, not in the bottom bar). After a successful Start / Stop the tab calls `onRequestChanged`, and `approvables_details` reloads the request silently (`ApprovableDetailsCubit.refreshDetails`). Start first shows an explanation dialog when the system is about to ask for the location (or, on iOS, can still raise it to "Always"). When the phone closes the leg on its own (3 h with no point, or the server closed it), `RequestTrackingController` notices through `LocationTrackingService` and reloads the same way. With the location off or not allowed, the tab asks for it right away when it opens (once) and before the key point sheet (`LocationTrackingService.ensurePermission`, which opens the settings when the system cannot ask) |
 | 4. Group map | `views/screens/live_group_map_screen.dart` (More → "Team Tracking", route `liveGroupMap`) |
 
 `views/widgets/request_tracking_tab.dart` is the tab in `approvables_details`: it shows only for

@@ -11,7 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../controllers/wuzzuf_apply_controller.dart';
 import '../controllers/wuzzuf_jobs_controller.dart';
 import '../data/repos/wuzzuf_repo.dart';
 import 'widgets/wuzzuf_common_widget.dart';
@@ -31,14 +30,12 @@ class _WuzzufJobsScreenState extends State<WuzzufJobsScreen> {
   final WuzzufJobsController _controller = WuzzufJobsController();
   final TextEditingController _search = TextEditingController();
   final ScrollController _scroll = ScrollController();
-  Set<int> _applied = {};
   late final bool _isLoggedIn;
 
   @override
   void initState() {
     super.initState();
     _isLoggedIn = Provider.of<AppConfigService>(context, listen: false).token.isNotEmpty;
-    _applied = WuzzufAppliedJobs.getAll();
     _scroll.addListener(_onScroll);
     if (_isLoggedIn) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _controller.init(context));
@@ -67,8 +64,18 @@ class _WuzzufJobsScreenState extends State<WuzzufJobsScreen> {
       extra: _controller.jobs.firstWhere((e) => e.id == jobId),
     );
     if (!mounted) return;
-    if (result == WuzzufFailure.notFound) _controller.removeJob(jobId);
-    setState(() => _applied = WuzzufAppliedJobs.getAll());
+    if (result == WuzzufFailure.notFound) {
+      _controller.removeJob(jobId);
+      return;
+    }
+    // The user may have applied from the details: take the job again so the card shows it.
+    final fresh = await WuzzufRepo.getJob(context: context, jobId: jobId);
+    if (!mounted) return;
+    if (fresh.isSuccess && fresh.data != null) {
+      _controller.replaceJob(fresh.data!);
+    } else if (fresh.failure == WuzzufFailure.notFound) {
+      _controller.removeJob(jobId);
+    }
   }
 
   @override
@@ -213,7 +220,7 @@ class _WuzzufJobsScreenState extends State<WuzzufJobsScreen> {
               final job = c.jobs[i - 1];
               return WuzzufJobCard(
                 job: job,
-                applied: _applied.contains(job.id),
+                applied: job.hasApplied,
                 onTap: () => _openJob(job.id),
               );
             },

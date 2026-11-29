@@ -70,7 +70,8 @@ class _GroupMapView extends StatelessWidget {
         showEmployee: true,
         showDepartment: true,
         showDateRange: false,
-        initialFilters: {'empId': c.employeeId, 'depId': c.departmentId},
+        // The employee picked from the coloured list shows as the employee filter too.
+        initialFilters: {'empId': c.employeeId ?? c.selectedEmployeeId?.toString(), 'depId': c.departmentId},
         underMyManagement: true,
       ),
     );

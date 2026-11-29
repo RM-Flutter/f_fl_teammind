@@ -49,6 +49,14 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
   static const double _uploadAfterMeters = 300;
   static const int _maxPointsPerRequest = 100;
 
+  /// The most points kept on the phone (about 3.5 days of one point a minute with no network).
+  /// Past it the oldest auto point is dropped; key points are kept as long as possible.
+  static const int maxQueuedPoints = 5000;
+
+  /// No new point (auto or manual) for this long: the app closes the leg itself (API doc
+  /// "Auto-Timeout", "سواء فى الموبايل - او فى الباك اند").
+  static const Duration noPointTimeout = Duration(hours: 3);
+
   final Uuid _uuid = const Uuid();
 
   int? _activeSessionId;
@@ -66,6 +74,10 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
   double? _lastUploadedLat;
   double? _lastUploadedLng;
   DateTime? _rateLimitedUntil;
+
+  /// When the active leg last got a point (or started). Saved with the active session.
+  DateTime? _lastPointAt;
+  bool _timingOut = false;
 
   bool _initialized = false;
   /// Completes when the upload in progress ends (null when none is running).
@@ -93,6 +105,9 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
   /// Points of [requestId] still waiting to be uploaded.
   int pendingCount(int requestId) => _queue.where((p) => p.requestId == requestId).length;
 
+  /// All points still waiting to be uploaded.
+  int get pendingTotal => _queue.length;
+
   // ───────────────────────── start-up ─────────────────────────
 
   /// Loads the queue and resumes recording if a session was active when the app closed.
@@ -119,6 +134,7 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
       _online = !results.every((r) => r == ConnectivityResult.none);
     } catch (_) {}
     if (_activeSessionId != null) {
+      if (await _checkTimeout()) return;
       _permissionState = await _readPermissionState();
       if (_permissionState == 'denied') {
         _locationBlocked = true;
@@ -133,7 +149,9 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
     // The employee may have changed the permission in the phone settings.
-    unawaited(_refreshPermission());
+    unawaited(_checkTimeout().then((closed) {
+      if (!closed) unawaited(_refreshPermission());
+    }));
     unawaited(flush());
   }
 
@@ -174,6 +192,15 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
     return state;
   }
 
+  /// True when Start should first explain why the location is needed: the system will ask, or
+  /// on iOS it can still be raised to "Always".
+  Future<bool> needsPermissionExplanation() async {
+    if (!isSupported) return false;
+    final permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) return true;
+    return PlatformIs.iOS && permission == LocationPermission.whileInUse;
+  }
+
   /// Asks for the location (and, on iOS, "Always") when needed. Returns the `permission_state`:
   /// `granted`, `limited` or `denied`. Location turned off counts as `denied`.
   Future<String> requestPermission() async {
@@ -201,6 +228,39 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
     return _permissionState;
   }
 
+  /// Location is on and allowed (While Using counts: the "limited" state is shown apart).
+  Future<bool> hasLocationAccess() async {
+    if (!isSupported) return false;
+    if (!await Geolocator.isLocationServiceEnabled()) return false;
+    final p = await Geolocator.checkPermission();
+    return p == LocationPermission.always || p == LocationPermission.whileInUse;
+  }
+
+  /// Gets the location access straight away instead of only showing a note: asks for the
+  /// permission, or opens the phone settings when it cannot be asked (location off, or
+  /// "Don't ask again"). Coming back from the settings is picked up on resume.
+  Future<String> ensurePermission() async {
+    if (!isSupported) return 'denied';
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      _locationBlocked = true;
+      notifyListeners();
+      await Geolocator.openLocationSettings();
+      return 'denied';
+    }
+    if (await Geolocator.checkPermission() == LocationPermission.deniedForever) {
+      _locationBlocked = true;
+      notifyListeners();
+      await Geolocator.openAppSettings();
+      return 'denied';
+    }
+    final state = await requestPermission();
+    if (state != 'denied' && !isRecording && _activeSessionId != null) {
+      _beginRecording();
+      notifyListeners();
+    }
+    return state;
+  }
+
   Future<void> openSettings() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       await Geolocator.openLocationSettings();
@@ -220,6 +280,7 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
     _activeRequestId = requestId;
     _lastEnqueuedAt = null;
     _latest = null;
+    _lastPointAt = DateTime.now();
     await _saveActive();
     if (!_locationBlocked) _beginRecording();
     notifyListeners();
@@ -230,6 +291,7 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
     _endRecording();
     _activeSessionId = null;
     _activeRequestId = null;
+    _lastPointAt = null;
     _locationBlocked = false;
     await _saveActive();
     notifyListeners();
@@ -284,7 +346,10 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
         }
       },
     );
-    _sampleTimer = Timer.periodic(sampleEvery, (_) => _sample());
+    _sampleTimer = Timer.periodic(sampleEvery, (_) {
+      _sample();
+      unawaited(_checkTimeout());
+    });
   }
 
   void _endRecording() {
@@ -333,8 +398,46 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
 
   void _enqueue(TrackingQueuePoint point) {
     _queue.add(point);
+    if (_queue.length > maxQueuedPoints) {
+      final oldestAuto = _queue.indexWhere((p) => !p.isManual);
+      _queue.removeAt(oldestAuto == -1 ? 0 : oldestAuto);
+    }
+    if (point.sessionId == _activeSessionId) {
+      _lastPointAt = DateTime.now();
+      unawaited(_saveActive());
+    }
     unawaited(_saveQueue());
     notifyListeners();
+  }
+
+  /// Closes the active leg when it got no point for [noPointTimeout]: sends what is queued,
+  /// then Stop, then stops recording. With no network it tries again on the next check.
+  /// Returns true when the leg was closed.
+  Future<bool> _checkTimeout() async {
+    final sessionId = _activeSessionId;
+    final last = _lastPointAt;
+    if (sessionId == null || last == null || _timingOut) return false;
+    if (DateTime.now().difference(last) < noPointTimeout) return false;
+    _timingOut = true;
+    try {
+      await flush(force: true);
+      if (_activeSessionId != sessionId) return true; // the server had closed it already
+      final context = rootNavigatorKey.currentContext;
+      if (context == null) return false;
+      try {
+        await DioHelper.postData(context: context, url: '$_base/sessions/$sessionId/stop', query: null, data: {});
+      } catch (e) {
+        debugPrint('LocationTrackingService timeout stop failed: $e');
+        return false; // no network: try again later
+      }
+      // Stopped, or the server answered that it is closed already: either way it is over.
+      if (_activeSessionId == sessionId) await stopRecording();
+      // Points taken between the upload and the stop are still accepted.
+      unawaited(flush(force: true));
+      return true;
+    } finally {
+      _timingOut = false;
+    }
   }
 
   /// Saves a key point at the current location and sends the whole queue right away.
@@ -508,6 +611,7 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
         final m = json.decode(active) as Map<String, dynamic>;
         _activeSessionId = int.tryParse(m['session_id'].toString());
         _activeRequestId = int.tryParse(m['request_id'].toString());
+        _lastPointAt = DateTime.tryParse(m['last_point_at']?.toString() ?? '') ?? DateTime.now();
       }
     } catch (_) {}
     try {
@@ -530,7 +634,11 @@ class LocationTrackingService extends ChangeNotifier with WidgetsBindingObserver
     } else {
       await CacheHelper.setString(
         key: _kActive,
-        value: json.encode({'session_id': _activeSessionId, 'request_id': _activeRequestId}),
+        value: json.encode({
+          'session_id': _activeSessionId,
+          'request_id': _activeRequestId,
+          'last_point_at': _lastPointAt?.toIso8601String(),
+        }),
       );
     }
   }

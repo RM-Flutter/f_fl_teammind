@@ -70,6 +70,9 @@ class WuzzufJobModel {
   final DateTime? deadline;
   final DateTime? publishedAt;
 
+  /// The signed-in user already applied to this job (`has_applied` from the API).
+  final bool hasApplied;
+
   const WuzzufJobModel({
     required this.id,
     required this.title,
@@ -91,6 +94,7 @@ class WuzzufJobModel {
     this.gender,
     this.deadline,
     this.publishedAt,
+    this.hasApplied = false,
   });
 
   factory WuzzufJobModel.fromJson(Map<String, dynamic> json) {
@@ -116,8 +120,34 @@ class WuzzufJobModel {
       gender: _text(json['gender']),
       deadline: DateTime.tryParse((json['deadline'] ?? '').toString()),
       publishedAt: DateTime.tryParse((json['published_at'] ?? '').toString())?.toLocal(),
+      hasApplied: json['has_applied'] == true || '${json['has_applied']}' == '1' || '${json['has_applied']}' == 'true',
     );
   }
+
+  /// The same job marked as applied (right after a sent application, before the next reload).
+  WuzzufJobModel copyWithApplied([bool value = true]) => WuzzufJobModel(
+        id: id,
+        title: title,
+        description: description,
+        requirements: requirements,
+        benefits: benefits,
+        companyId: companyId,
+        companyName: companyName,
+        jobType: jobType,
+        jobLevel: jobLevel,
+        specialty: specialty,
+        educationLevel: educationLevel,
+        experienceFrom: experienceFrom,
+        experienceTo: experienceTo,
+        country: country,
+        state: state,
+        workPlace: workPlace,
+        nationality: nationality,
+        gender: gender,
+        deadline: deadline,
+        publishedAt: publishedAt,
+        hasApplied: value,
+      );
 
   /// "Country, State" (Arabic comma in Arabic) or whichever of the two is present.
   String? locationText({bool isArabic = false}) {

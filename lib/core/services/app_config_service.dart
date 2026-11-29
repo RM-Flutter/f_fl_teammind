@@ -583,6 +583,19 @@ class AppConfigService extends ChangeNotifier {
       try {
         await LocationTrackingService.instance.flush(force: true);
       } catch (_) {}
+      // Still not uploaded (no connection): logging out deletes them, so ask first.
+      final unsent = LocationTrackingService.instance.pendingTotal;
+      if (unsent > 0 && context.mounted) {
+        final go = await AlertsService.confirmMessage(
+          context,
+          AppStrings.trackingLogoutUnsentTitle.tr(),
+          message: AppStrings.trackingLogoutUnsentMessage.tr(namedArgs: {'n': '$unsent'}),
+          confirmText: AppStrings.logoutAnyway.tr(),
+          destructive: true,
+          icon: Icon(Icons.cloud_off_rounded, color: Color(AppColors.failureRed), size: 30),
+        );
+        if (!go) return;
+      }
     }
 
     // Call logout API first while token is still present (backend expects the token)

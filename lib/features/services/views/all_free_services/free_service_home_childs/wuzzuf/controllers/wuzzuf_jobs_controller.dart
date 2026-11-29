@@ -161,6 +161,14 @@ class WuzzufJobsController extends ChangeNotifier {
     refresh(context);
   }
 
+  /// Puts the fresh copy of a job in the list (e.g. `has_applied` after applying).
+  void replaceJob(WuzzufJobModel job) {
+    final i = jobs.indexWhere((e) => e.id == job.id);
+    if (i == -1) return;
+    jobs[i] = job;
+    notifyListeners();
+  }
+
   /// Removes the job from the list (e.g. it was closed while the user had it open).
   void removeJob(int jobId) {
     jobs.removeWhere((e) => e.id == jobId);

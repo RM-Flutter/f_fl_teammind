@@ -2049,5 +2049,11 @@
   "wuzzufLoginRequired": "Log in to browse jobs and apply.",
   "days_ago": "{days} days ago",
   "tracking_last_point_ago_text": "Last point {ago}",
-  "wuzzufAnyGender": "Any"
+  "wuzzufAnyGender": "Any",
+  "tracking_permission_explain_title": "Location for Tracking",
+  "tracking_permission_explain_ios": "To record your route for this request, Team Mind needs your location, also while the app is closed.\n\n1. Choose \"Allow While Using App\".\n2. Then choose \"Change to Always Allow\".\n\nYour location is recorded only while a tracking leg is running, and stops when you press Stop.",
+  "tracking_permission_explain_android": "To record your route for this request, Team Mind needs your location, also while the app is in the background. A notification shows while it records.\n\nChoose \"While using the app\" (and precise location).\n\nYour location is recorded only while a tracking leg is running, and stops when you press Stop.",
+  "tracking_logout_unsent_title": "Points Not Uploaded",
+  "tracking_logout_unsent_message": "{n} tracking points have not reached the server yet (no connection). Logging out now deletes them. Connect to the internet and try again, or log out anyway.",
+  "logout_anyway": "Log Out Anyway"
 }

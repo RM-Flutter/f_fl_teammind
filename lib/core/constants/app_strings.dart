@@ -626,6 +626,12 @@ abstract class AppStrings {
   static const thisAccountHasBeenScheduledForDeletion =
       'thisAccountHasBeenScheduledForDeletion';
   static const areYouSureYouWantToLogout = 'areYouSureYouWantToLogout';
+  static const logoutAnyway = 'logout_anyway';
+  static const trackingLogoutUnsentTitle = 'tracking_logout_unsent_title';
+  static const trackingLogoutUnsentMessage = 'tracking_logout_unsent_message';
+  static const trackingPermissionExplainTitle = 'tracking_permission_explain_title';
+  static const trackingPermissionExplainIos = 'tracking_permission_explain_ios';
+  static const trackingPermissionExplainAndroid = 'tracking_permission_explain_android';
   static const yes = 'yes';
   static const no = 'no';
   static const doYouHaveDomain = 'doYouHaveDomain';

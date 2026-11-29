@@ -1,4 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+
+import 'package:app_test/core/constants/app_strings.dart';
+import 'package:app_test/core/platform/platform_is.dart';
 
 import 'package:app_test/core/services/alert_service/alerts_service.dart';
 import 'package:app_test/core/services/location_tracking/location_tracking_service.dart';
@@ -19,7 +23,40 @@ class RequestTrackingController extends ChangeNotifier {
   /// The host screen's reload, called after a successful Start / Stop.
   final Future<void> Function(BuildContext context)? onRequestChanged;
 
-  RequestTrackingController({required this.requestId, required this.isOwner, this.onRequestChanged});
+  RequestTrackingController({required this.requestId, required this.isOwner, this.onRequestChanged}) {
+    _recorder.addListener(_onRecorderChanged);
+  }
+
+  /// The context of the last [load] (the tab's), used to reload when the phone closes the leg
+  /// on its own (3 hours with no point, or the server answered that it is closed).
+  BuildContext? _context;
+  int? _recordingSessionId;
+
+  void _onRecorderChanged() {
+    final now = _recorder.activeRequestId == requestId ? _recorder.activeSessionId : null;
+    final ended = _recordingSessionId != null && now == null && tracking.activeSessionId == _recordingSessionId;
+    _recordingSessionId = now;
+    final context = _context;
+    if (ended && !isBusy && context != null && context.mounted) {
+      load(context, silent: true).then((_) {
+        if (context.mounted) onRequestChanged?.call(context);
+      });
+    }
+  }
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _recorder.removeListener(_onRecorderChanged);
+    super.dispose();
+  }
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
 
   RequestTrackingDetailsModel? details;
   bool isLoading = false;
@@ -43,6 +80,7 @@ class RequestTrackingController extends ChangeNotifier {
   }
 
   Future<void> load(BuildContext context, {bool silent = false}) async {
+    _context = context;
     if (!silent) {
       isLoading = true;
       errorMessage = null;
@@ -73,7 +111,16 @@ class RequestTrackingController extends ChangeNotifier {
     if (serverActive != null && _recorder.activeSessionId == null) {
       await _recorder.startRecording(sessionId: serverActive, requestId: requestId);
     }
+    _recordingSessionId = _recorder.activeRequestId == requestId ? _recorder.activeSessionId : null;
+    // This request's leg is recording here but the location is off or not allowed: ask for it
+    // right away (once per opening of the tab) instead of only showing the note.
+    if (_recordingSessionId != null && !_askedPermission && !await _recorder.hasLocationAccess()) {
+      _askedPermission = true;
+      await _recorder.ensurePermission();
+    }
   }
+
+  bool _askedPermission = false;
 
   Future<void> _busy(Future<void> Function() action) async {
     if (isBusy) return;
@@ -88,6 +135,20 @@ class RequestTrackingController extends ChangeNotifier {
   }
 
   Future<void> start(BuildContext context) => _busy(() async {
+        // Say why before the system asks (API doc: "رسالة توعية واضحة وقت الطلب").
+        if (await _recorder.needsPermissionExplanation()) {
+          if (!context.mounted) return;
+          final go = await AlertsService.confirmMessage(
+            context,
+            AppStrings.trackingPermissionExplainTitle.tr(),
+            message: (PlatformIs.iOS
+                    ? AppStrings.trackingPermissionExplainIos
+                    : AppStrings.trackingPermissionExplainAndroid)
+                .tr(),
+            icon: const Icon(Icons.location_on_outlined, size: 30),
+          );
+          if (!go || !context.mounted) return;
+        }
         final permission = await _recorder.requestPermission();
         if (!context.mounted) return;
         if (permission == 'denied') {
@@ -102,6 +163,7 @@ class RequestTrackingController extends ChangeNotifier {
         if (!context.mounted) return;
         if (result.success && result.data != null) {
           await _recorder.startRecording(sessionId: result.data!.id, requestId: requestId);
+          _recordingSessionId = result.data!.id;
           if (!context.mounted) return;
           AlertsService.success(context: context, title: 'tracking_started', message: 'tracking_started_hint');
         } else {
@@ -132,6 +194,22 @@ class RequestTrackingController extends ChangeNotifier {
         if (context.mounted) await load(context, silent: true);
         if (result.success && context.mounted) await onRequestChanged?.call(context);
       });
+
+  /// Before the key point sheet opens: with no location access, ask for it now (or open the
+  /// settings). Returns false, after a warning, when there is still no access.
+  Future<bool> ensureLocationForKeyPoint(BuildContext context) async {
+    if (await _recorder.hasLocationAccess()) return true;
+    final state = await _recorder.ensurePermission();
+    if (state != 'denied') return true;
+    if (context.mounted) {
+      AlertsService.warning(
+        context: context,
+        title: 'tracking_permission_required',
+        message: 'tracking_permission_required_hint',
+      );
+    }
+    return false;
+  }
 
   Future<void> addKeyPoint(BuildContext context, String? label) => _busy(() async {
         final saved = await _recorder.addManualPoint(label: label);

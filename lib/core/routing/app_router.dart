@@ -1800,8 +1800,10 @@ GoRouter goRouter(BuildContext context) {
                 path: 'wuzzuf-apply',
                 parentNavigatorKey: rootNavigatorKey,
                 name: AppRoutes.wuzzufApplyScreen.name,
-                // Opened without its job (e.g. a browser refresh): go back to the jobs list.
-                redirect: (context, state) => state.extra is WuzzufJobModel
+                // Opened without its job (e.g. a browser refresh), or for a job this user
+                // already applied to: go back to the jobs list.
+                redirect: (context, state) => state.extra is WuzzufJobModel &&
+                        !(state.extra as WuzzufJobModel).hasApplied
                     ? null
                     : state.namedLocation(AppRoutes.wuzzufJobsScreen.name,
                         pathParameters: {'lang': state.pathParameters['lang'] ?? 'en'}),

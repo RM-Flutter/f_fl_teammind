@@ -58,7 +58,9 @@ class TrackingSectionEmployee extends StatelessWidget {
     }
   }
 
-  void _addKeyPoint(BuildContext context) {
+  Future<void> _addKeyPoint(BuildContext context) async {
+    if (controller.isBusy) return;
+    if (!await controller.ensureLocationForKeyPoint(context) || !context.mounted) return;
     AddManualPointModal.show(context, onSubmit: (label) => controller.addKeyPoint(context, label));
   }
 
