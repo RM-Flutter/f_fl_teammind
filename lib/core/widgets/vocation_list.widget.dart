@@ -29,10 +29,13 @@ class VacationListWidget extends StatelessWidget {
   final List<RequestModel>? requests;
   /// Slide the cards in one by one when first shown (used on the home page).
   final bool animateEntrance;
+  /// Hide the types the employee has no limit in, max 0 (used on the home page).
+  final bool hideTypesWithoutLimit;
 
   const VacationListWidget(
       {super.key,
         this.animateEntrance = false,
+        this.hideTypesWithoutLimit = false,
         this.requests,
         required this.tap,
         this.paddingBetweenVocations = AppSizes.s12,
@@ -72,6 +75,9 @@ class VacationListWidget extends StatelessWidget {
       );
       vacationBalance = balance?.entries.where((entry) {
         final b = entry.value;
+        if (hideTypesWithoutLimit && b.max == 0) {
+          return false;
+        }
         final bool isTaken = b.max == -1 && b.available == -1;
         if (!isTaken) {
           final availNum = num.tryParse(b.available?.toString() ?? '');
