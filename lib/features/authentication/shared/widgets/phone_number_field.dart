@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart' as locale;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl_phone_field/countries.dart';
 import 'package:intl_phone_field/country_picker_dialog.dart';
 import 'package:intl_phone_field/intl_phone_field.dart' as intl_phone_field;
 import 'package:app_test/core/services/backend_services/api_service/dio_api_service/shared.dart';
@@ -27,6 +29,10 @@ class PhoneNumberField extends StatefulWidget {
   final String? forcedCountryIso;
   final String? forcedDialCode;
 
+  /// Accepts one more digit when the number starts with 0 (e.g. `01012345678`).
+  /// Only for endpoints where the backend drops this 0, like the login.
+  final bool allowLeadingZero;
+
   const PhoneNumberField({
     super.key,
     required this.controller,
@@ -35,6 +41,7 @@ class PhoneNumberField extends StatefulWidget {
     this.initialCountry ,
     this.forcedCountryIso,
     this.forcedDialCode,
+    this.allowLeadingZero = false,
     required this.countryCodeController,
   });
 
@@ -43,16 +50,48 @@ class PhoneNumberField extends StatefulWidget {
 }
 
 class _PhoneNumberFieldState extends State<PhoneNumberField> {
+  /// The package countries with room for the leading 0.
+  static final List<Country> _leadingZeroCountries = countries
+      .map((c) => Country(
+            name: c.name,
+            flag: c.flag,
+            code: c.code,
+            dialCode: c.dialCode,
+            nameTranslations: c.nameTranslations,
+            regionCode: c.regionCode,
+            minLength: c.minLength,
+            maxLength: c.maxLength + 1,
+          ))
+      .toList();
+
   int maxLength = 14;
   int minLength = 7;
   String? detectedCountryCode = CacheHelper.getString("flag");
   bool _isFiltering = false; // لمنع loop في listener
+
+  String get _initialCountryCode =>
+      widget.forcedCountryIso ?? detectedCountryCode ?? widget.initialCountry ?? "EG";
+
+  // The extra digit is only for numbers that start with 0.
+  TextEditingValue _limitLength(TextEditingValue oldValue, TextEditingValue newValue) =>
+      LengthLimitingTextInputFormatter(
+        newValue.text.startsWith('0') ? maxLength : maxLength - 1,
+      ).formatEditUpdate(oldValue, newValue);
 
   @override
   void initState() {
     super.initState();
     widget.countryCodeController.text =
         widget.forcedDialCode ?? CacheHelper.getString("flagCode");
+
+    if (widget.allowLeadingZero) {
+      final country = _leadingZeroCountries.firstWhere(
+        (c) => c.code == _initialCountryCode,
+        orElse: () => _leadingZeroCountries.first,
+      );
+      minLength = country.minLength;
+      maxLength = country.maxLength;
+    }
 
     // على الويب، إضافة listener لمنع إدخال الحروف
     if (kIsWeb || PlatformIs.web) {
@@ -109,10 +148,11 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
           hintStyle: AppStyles.hintTitleContent(context).copyWith(fontSize: 12),
           counter: const SizedBox.shrink(),
         ),
-        initialCountryCode: widget.forcedCountryIso ??
-            detectedCountryCode ??
-            widget.initialCountry ??
-            "EG",
+        initialCountryCode: _initialCountryCode,
+        countries: widget.allowLeadingZero ? _leadingZeroCountries : null,
+        inputFormatters: widget.allowLeadingZero
+            ? [TextInputFormatter.withFunction(_limitLength)]
+            : null,
         onChanged: (value) {
           // على الويب، التأكد من أن الرقم يحتوي على أرقام فقط
           if ((kIsWeb || PlatformIs.web) && !_isFiltering) {

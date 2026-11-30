@@ -74,6 +74,8 @@
   "jopInfo": "معلومات الوظيفه",
   "addCompany": "اضافة شركة",
   "companyPolicy": "سياسة الشركة",
+  "noPageData": "لم تتم إضافة بيانات بعد",
+  "addPageDataFromControlPanel": "يرجى إضافة بيانات هذه الصفحة من لوحة التحكم.",
   "rewardsOrPenalties": "مكافآت أو خصومات",
   "noDepartment": "بدون قسم",
   "theSelectedStatusIsInvalid": "الحالة المحددة غير صالحة",

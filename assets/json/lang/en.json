@@ -80,6 +80,8 @@
   "addCompany": "Add Company",
   "closeMainTask": "Close Main Task",
   "companyPolicy": "Company Policy",
+  "noPageData": "No data has been added yet",
+  "addPageDataFromControlPanel": "Please add this page's data from the control panel.",
   "rewardsOrPenalties": "Rewards or Penalties",
   "noDepartment": "No Department",
   "theSelectedStatusIsInvalid": "The Selected Status is Invalid",

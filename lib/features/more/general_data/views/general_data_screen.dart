@@ -2,10 +2,13 @@ import 'package:app_test/core/utils/app_styles.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:app_test/core/constants/app_colors.dart';
 import 'package:app_test/core/constants/app_sizes.dart';
+import 'package:app_test/core/constants/app_strings.dart';
+import 'package:app_test/core/widgets/page_data_placeholder.widget.dart';
 import 'package:app_test/core/utils/custom_shimmer_loading/shimmer_animated_loading.dart';
 import 'package:app_test/core/utils/styles.dart';
 import 'package:app_test/features/more/general_data/controller/general_controller.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
@@ -47,7 +50,7 @@ class GeneralDataScreen extends StatelessWidget {
                               },
                             ),
                             Text(
-                              value.dataTitle.toUpperCase(),
+                              (value.dataTitle ?? AppStrings.companyPolicy.tr()).toUpperCase(),
                               style: AppStyles.heading(context).copyWith(fontWeight: FontWeight.bold, fontSize: 16),
                             ),
                             IconButton(
@@ -58,13 +61,21 @@ class GeneralDataScreen extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: 16),
+                      if(!value.hasData) SizedBox(
+                        height: 0.6.sh,
+                        width: double.infinity,
+                        child: PageDataPlaceholder(
+                          errorMessage: value.errorMessage,
+                          onRetry: () => value.getGeneralData(context),
+                        ),
+                      ),
                       if(value.dataimage != null) ClipRRect(
                         borderRadius: BorderRadius.circular(AppRadius.xl),
                         child: CachedNetworkImage(
                           width: 1.sw,
                           height: 0.225.sh,
                           fit: BoxFit.fill,
-                          imageUrl: value.dataimage,
+                          imageUrl: value.dataimage!,
                           placeholder: (context, url) =>
                           const ShimmerAnimatedLoading(),
                           errorWidget: (context, url, error) => Icon(
@@ -75,8 +86,8 @@ class GeneralDataScreen extends StatelessWidget {
                         ),
                       ),
                       if(value.dataimage != null)  SizedBox(height: 24),
-                      Html(
-                          data: value.dataContent,
+                      if(value.hasData) Html(
+                          data: value.dataContent ?? '',
                           style: TextsStyles.htmlStyle),
                     ],
                   ),

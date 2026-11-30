@@ -34,7 +34,7 @@ class Page {
     id = json['id'];
     title = json['title'];
     slug = json['slug'];
-    if (json['questions'] != null) {
+    if (json['questions'] is List) {
       questions = <Questions>[];
       json['questions'].forEach((v) {
         questions!.add(Questions.fromJson(v));

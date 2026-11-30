@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:app_test/core/constants/app_colors.dart';
 import 'package:app_test/core/constants/app_sizes.dart';
 import 'package:app_test/core/constants/app_strings.dart';
+import 'package:app_test/core/widgets/page_data_placeholder.widget.dart';
 import 'package:app_test/features/more/faqs/controllers/faq_controller.dart';
 import 'package:app_test/features/more/faqs/data/models/get_faq_model.dart';
 import 'package:app_test/features/more/faqs/views/widgets/faq_loading_widget.dart';
@@ -49,15 +50,18 @@ class _FaqScreenState extends State<FaqScreen> {
             ),
             backgroundColor: Colors.transparent,
           ),
-          body: (value.faqModel != null)?ListView.builder(
+          body: (!value.isLoading)?(value.questions.isEmpty ? PageDataPlaceholder(
+            errorMessage: value.errorMessage,
+            onRetry: () => value.getFaq(context),
+          ) : ListView.builder(
             padding: EdgeInsets.all(16.0),
-            itemCount: value.faqModel!.page!.questions!.length,
+            itemCount: value.questions.length,
             itemBuilder: (context, index) {
               return FaqTile(
-                item: value.faqModel!.page!.questions![index],
+                item: value.questions[index],
               );
             },
-          ):ListView.builder(
+          )):ListView.builder(
             padding: EdgeInsets.all(16.0),
             itemCount: 3,
             itemBuilder: (context, index) {

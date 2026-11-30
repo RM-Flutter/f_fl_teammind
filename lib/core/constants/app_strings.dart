@@ -124,6 +124,8 @@ abstract class AppStrings {
   static const updateNow = "updateNow";
   static const rewardsOrPenalties = "rewardsOrPenalties";
   static const companyPolicy = "companyPolicy";
+  static const noPageData = "noPageData";
+  static const addPageDataFromControlPanel = "addPageDataFromControlPanel";
   static const two_factor_auth = "two_factor_auth";
   static const thereIsStillNoResponseFromTheManager =
       "thereIsStillNoResponseFromTheManager";

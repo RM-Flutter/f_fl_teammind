@@ -71,6 +71,7 @@ class _LoginFormState extends State<LoginForm> {
                     countryCodeController: viewModel.countryCodeController,
                     forcedCountryIso: viewModel.forcedCountryIso,
                     forcedDialCode: viewModel.forcedDialCode,
+                    allowLeadingZero: true,
                   )
                 : TextFormField(
                     controller: viewModel.emailController,

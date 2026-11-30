@@ -15,6 +15,7 @@ Reusable widgets that several features share. Check this folder before you build
 | `all_bottom_sheet.dart`, `quick_action_sheet.dart` | Standard bottom sheets and the quick actions sheet |
 | `searchable_dropdown_sheet.dart`, `multi_searchable_dropdown_sheet.dart` | Single or multi select with search (employees, departments, ...) |
 | `shared_list_filter_widget.dart`, `active_filters_row_widget.dart` | Filter sheet and active-filter chips used by the list screens |
+| `page_data_placeholder.widget.dart` | Empty state (add the data from the control panel) / error with retry for control panel pages |
 | `vocation_list.widget.dart` | Vacation / balance list |
 | `notification_card.widget.dart` | Notification list item |
 | `profile_avatar_menu_widget.dart` | Wraps the user's avatar: with an employee profile a tap opens a small menu (personal profile / employee profile), without one it goes straight to the personal profile. Used on Home and More. |

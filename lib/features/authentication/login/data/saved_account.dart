@@ -39,7 +39,9 @@ class SavedAccount {
   /// Identity used to de-duplicate: logging in again with the same email or
   /// phone replaces the saved entry instead of adding a second one.
   String get id =>
-      isPhone ? '$countryCode$identifier' : identifier.trim().toLowerCase();
+      isPhone
+          ? '$countryCode${identifier.replaceFirst(RegExp(r'^0+'), '')}'
+          : identifier.trim().toLowerCase();
 
   /// What the list shows: the user's name. Until the name is known (just saved,
   /// or saved by an older version) a masked identifier is used instead, so the
