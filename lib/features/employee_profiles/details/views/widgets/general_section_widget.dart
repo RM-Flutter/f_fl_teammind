@@ -286,28 +286,27 @@ class WeekendDisplayWidget extends StatelessWidget {
   const WeekendDisplayWidget({super.key, required this.weekendModel});
 
   String _formatRecurringRule(RecurringRuleModel rule) {
-    // Basic translation mappings
-    String typeText = rule.type ?? "";
+    final hasDay = rule.dayOfWeek?.isNotEmpty ?? false;
+    final args = {
+      "day": (rule.dayOfWeek ?? "").tr(),
+      "date": dateOnly(rule.firstDate ?? ""),
+    };
     switch (rule.type) {
+      // With a day the rule means that day only (e.g. the first Friday of the month).
       case "first_day_of_month":
-        typeText = "first_week_of_month".tr();
-        break;
+        return (hasDay ? "rule_first_weekday_of_month" : "rule_first_day_of_month").tr(namedArgs: args);
       case "last_day_of_month":
-        typeText = "last_week_of_month".tr();
-        break;
+        return (hasDay ? "rule_last_weekday_of_month" : "rule_last_day_of_month").tr(namedArgs: args);
       case "last_week_of_month":
-        typeText = "last_week_of_month".tr();
-        break;
+        return (hasDay ? "rule_last_weekday_of_month" : "rule_last_week_of_month").tr(namedArgs: args);
       case "take_week_day_skip_week":
-        typeText = "take_week_skip_week".tr();
-        break;
       case "take_week_day_skip_two_week":
-        typeText = "take_week_skip_two_weeks".tr();
-        break;
+        final text = (rule.type == "take_week_day_skip_week" ? "rule_every_two_weeks" : "rule_every_three_weeks")
+            .tr(namedArgs: args);
+        return args["date"]!.isEmpty ? text : "$text ${"rule_starting_from".tr(namedArgs: args)}";
+      default:
+        return rule.type ?? "";
     }
-    
-    String day = (rule.dayOfWeek ?? "").tr();
-    return "$typeText - $day";
   }
 
   @override

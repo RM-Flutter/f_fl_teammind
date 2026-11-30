@@ -13,6 +13,7 @@ import 'package:app_test/core/widgets/custom_elevated_button.widget.dart';
 import 'package:app_test/features/authentication/login/controller/login_controller.dart';
 import '../../../shared/widgets/phone_number_field.dart';
 import '../../../shared/widgets/switch_row_widget.dart';
+import 'login_company_field.dart';
 import 'package:app_test/core/constants/app_sizes.dart';
 import 'package:app_test/core/services/layout_service.dart';
 import 'package:app_test/core/platform/platform_is.dart';
@@ -142,6 +143,9 @@ class _LoginFormState extends State<LoginForm> {
             ),
           ],
         ),
+        // COMPANY FIELD
+        SizedBox(height: fieldGap),
+        const LoginCompanyField(),
         SizedBox(height: afterForgotGap),
         // LOGIN BUTTON
         CustomElevatedButton(

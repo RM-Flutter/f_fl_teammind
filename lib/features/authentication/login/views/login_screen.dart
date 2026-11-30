@@ -6,15 +6,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:app_test/core/constants/app_sizes.dart';
 import 'package:app_test/core/constants/app_strings.dart';
-import 'package:app_test/core/services/domain_selection_service.dart';
 import 'package:app_test/core/services/layout_service.dart';
 import 'package:app_test/core/utils/overlay_gradient_widget.dart';
-import 'package:app_test/core/services/backend_services/api_service/dio_api_service/dio.dart';
 import 'package:app_test/core/services/backend_services/api_service/dio_api_service/shared.dart';
 import 'package:app_test/core/utils/app_styles.dart';
 import 'package:app_test/core/widgets/custom_elevated_button.widget.dart';
@@ -23,10 +20,8 @@ import 'package:app_test/features/authentication/login/controller/login_controll
 import 'package:auto_size_text/auto_size_text.dart';
 
 import '../../../../core/platform/platform_is.dart';
-import '../../../../core/routing/app_router.dart';
 import 'widgets/create_account_section.dart';
 import 'widgets/login_animated_background.dart';
-import 'widgets/login_domain_bar.dart';
 import 'widgets/login_form.dart';
 import 'widgets/login_logo.dart';
 import 'widgets/saved_accounts_button.dart';
@@ -159,11 +154,9 @@ class LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
                   const LoginAnimatedBackground(),
                   const Positioned.fill(child: OverlayGradientWidget()),
                   Positioned.fill(
-                    // One scroll for the whole page: the form first, then the footer (Create New
-                    // Account + the domain pill). minHeight + spaceBetween keeps the footer at the
-                    // bottom of a tall screen and lets it scroll after the form on a short one, so
-                    // nothing is pinned over anything. No Spacer / Expanded / IntrinsicHeight: the
-                    // form holds LayoutBuilders (AutoSizeText) that cannot be measured that way.
+                    // One scroll for the whole page, with the safe area space at its bottom. No
+                    // Spacer / Expanded / IntrinsicHeight: the form holds LayoutBuilders
+                    // (AutoSizeText) that cannot be measured that way.
                     child: LayoutBuilder(
                       builder: (context, constraints) => SingleChildScrollView(
                         child: ConstrainedBox(
@@ -204,29 +197,6 @@ class LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
                                   LoginForm(viewModel: viewModel),
 
                                   SizedBox(height: belowButtonGap),
-                                  // ADD COMPANY BUTTON
-                                  CustomElevatedButton(
-                                    width: smallButtonWidth,
-                                    height: smallButtonHeight,
-                                    title: AppStrings.addCompany.tr(),
-                                    onPressed: () async {
-                                      await CacheHelper.deleteData(
-                                          key: "last_sent_fcm_token");
-                                      await DomainSelectionService
-                                          .resetDomainSelection();
-                                      if (context.mounted) {
-                                        DioHelper.initail(context);
-                                        context.goNamed(
-                                          AppRoutes.splash.name,
-                                          pathParameters: {
-                                            'lang': context.locale.languageCode
-                                          },
-                                        );
-                                      }
-                                    },
-                                    isPrimaryBackground: false,
-                                  ),
-                                  SizedBox(height: belowButtonGap),
                                   if (gCache != null &&
                                       gCache['can_visit'] == true)
                                     CustomElevatedButton(
@@ -264,17 +234,10 @@ class LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
                                   ),
                                       ],
                                     ),
-                                    Column(
-                                      children: [
-                                        const SizedBox(height: AppSpacing.section),
-                                        const SizedBox(height: AppSpacing.sm),
-                                        const LoginDomainBar(),
-                                        SizedBox(
-                                            height: MediaQuery.paddingOf(context)
-                                                    .bottom +
-                                                AppSpacing.md),
-                                      ],
-                                    ),
+                                    SizedBox(
+                                        height: MediaQuery.paddingOf(context)
+                                                .bottom +
+                                            AppSpacing.md),
                                   ],
                                 ),
                               ),

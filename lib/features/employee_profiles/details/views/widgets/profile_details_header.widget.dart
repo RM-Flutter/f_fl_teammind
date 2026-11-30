@@ -160,6 +160,17 @@ class EmployeeDetailsHeader extends StatelessWidget {
                             letterSpacing: 1.2,
                             fontWeight: FontWeight.w400),
                       ) ,
+                      if(employee?.branch != null && employee?.branch!.isNotEmpty == true) Text(
+                        "${AppStrings.branch.tr()}: ${employee!.branch!.toUpperCase()}",
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppStyles.whiteContent(context).copyWith(
+                            color: Colors.white.withOpacity(0.8),
+                            fontSize: 14,
+                            letterSpacing: 1.2,
+                            fontWeight: FontWeight.w400),
+                      ) ,
                     ],
                   ),
                 ),

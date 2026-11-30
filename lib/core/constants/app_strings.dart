@@ -115,7 +115,7 @@ abstract class AppStrings {
   static const management = "management";
   static const myRequest = "myRequest";
 
-  static const addCompany = "addCompany";
+  static const selectCompany = "selectCompany";
   static const voiceMessage = "voiceMessage";
   static const faceVerification = "faceVerification";
   static const faceVerificationSuccess = "faceVerificationSuccess";
@@ -373,6 +373,7 @@ abstract class AppStrings {
   static const contact = "contact";
   static const pleaseEnterAmount = "pleaseEnterAmount";
   static const department = "department";
+  static const branch = "branch";
   static const pleaseSelectAction = "pleaseSelectAction";
   static const pleaseEnterReason = "pleaseEnterReason";
   static const filter = "filter";

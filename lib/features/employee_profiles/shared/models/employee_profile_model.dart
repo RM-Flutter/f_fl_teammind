@@ -18,6 +18,7 @@ class EmployeeProfileModel {
   final EmpKeyValue? status;
   final String? tags;
   final String? department;
+  final String? branch;
   final int? departmentId;
   final Map<String, String>? action;
   final List<AdditionalPhoneNumbers>? additionalPhoneNumbers;
@@ -67,6 +68,7 @@ class EmployeeProfileModel {
     this.tags,
     this.departmentId,
     this.department,
+    this.branch,
     this.action,
     this.additionalPhoneNumbers,
     this.social,
@@ -164,6 +166,7 @@ class EmployeeProfileModel {
       tags: json['tags'],
       departmentId: json['department_id'],
       department: json['department'],
+      branch: json['branch']?.toString(),
       action: json['action'] != null
           ? Map<String, String>.from(json['action'])
           : null,
@@ -895,6 +898,9 @@ class EmpRewardPenalty {
   }
 }
 
+/// The date part of a date that may come with a time (2026-11-15T00:00:00+02:00).
+String dateOnly(String date) => date.split(RegExp('[T ]')).first;
+
 class WeekendModel {
   final bool hasWeekends;
   final List<String> days;
@@ -923,7 +929,7 @@ class WeekendModel {
           (json['days'] as List<dynamic>?)?.map((e) => e.toString()).toList() ??
               [],
       specificDates: (json['specific_dates'] as List<dynamic>?)
-              ?.map((e) => e.toString())
+              ?.map((e) => dateOnly(e.toString()))
               .toList() ??
           [],
       recurringRules: (json['recurring_rules'] as List<dynamic>?)

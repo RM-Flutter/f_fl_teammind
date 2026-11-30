@@ -6,7 +6,7 @@ Login, sign-up and password recovery.
 |---|---|
 | `login/controller/login_controller.dart` | `AuthenticationController`: `login`, `loginWithSocial`, `getDeviceToken`, toggles between login methods (email/phone, password/OTP), opens the create-account and forgot-password modals |
 | `login/data/login_repo.dart` | `createAuthentication` (`rm_users/v1/create_authentication`), `getDeviceToken`, account verification `rm_users/v1/account_verification/{uuid}/send|validate`, TFA `rm_users/v1/tfa/{uuid}/send|validate` |
-| `login/views/login_screen.dart` | Login UI: logo, form, social buttons, create-account section. It can also reset the selected company domain (`DomainSelectionService.resetDomainSelection`). |
+| `login/views/login_screen.dart` | Login UI: logo, form, social buttons, create-account section. `widgets/login_company_field.dart` (above the login button) shows the selected company domain and opens the company selection (`DomainSelectionService.resetDomainSelection`). |
 | `login/views/update_main_data.dart` | `WebViewStackMainData`: a forced "complete your data" WebView, used when the server returns an `update_url` |
 | `create_account/` | `CreateAccountController.createAccount` → `rm_users/v1/registration` (fields from `registration_fields`) |
 | `forgot_password/` | `ForgotPasswordController`: choose a method (email or phone), request a code (`forget_password`), then set a new password with the code |
