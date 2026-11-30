@@ -116,19 +116,17 @@ class _LoginFormState extends State<LoginForm> {
           ],
         ),
         // FORGET PASSSORD BUTTON
-        if (compact) SizedBox(height: 4.h),
+        SizedBox(height: compact ? 4.h : AppSizes.s4),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             TextButton(
-              style: compact
-                  ? TextButton.styleFrom(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: AppSizes.s4, vertical: AppSizes.s2),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    )
-                  : null,
+              style: TextButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: AppSizes.s4, vertical: AppSizes.s2),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               onPressed: () async {
                 FocusManager.instance.primaryFocus?.unfocus();
                 await widget.viewModel.showForgotPasswordModal(
@@ -144,7 +142,8 @@ class _LoginFormState extends State<LoginForm> {
           ],
         ),
         // COMPANY FIELD
-        SizedBox(height: fieldGap),
+        // Slightly tighter than the gap between the fields.
+        SizedBox(height: fieldGap - AppSizes.s8),
         const LoginCompanyField(),
         SizedBox(height: afterForgotGap),
         // LOGIN BUTTON
