@@ -147,8 +147,18 @@ class DioHelper{
 
     _handlingUnauthorized = true;
     SchedulerBinding.instance.addPostFrameCallback((_) async {
+      final appConfigService = Provider.of<AppConfigService>(ctx, listen: false);
+      // Web: another tab may have logged in again and saved a new token. Only log out when the
+      // token that got the 401 is still the saved one; otherwise the next requests use the new token.
+      await appConfigService.reloadFromStorage();
+      final savedToken = appConfigService.token.trim();
+      if (savedToken.isNotEmpty && savedToken != 'null' && savedToken != token) {
+        debugPrint('401 came from an old token; a newer token is saved, so no logout');
+        _handlingUnauthorized = false;
+        return;
+      }
       try {
-        await Provider.of<AppConfigService>(ctx, listen: false)
+        await appConfigService
             .logout(ctx, viewAlert: false, skipServerLogout: true, skipNavigation: true);
       } catch (e) {
         debugPrint('Error clearing auth state on 401: $e');

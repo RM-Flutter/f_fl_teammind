@@ -15,6 +15,26 @@ abstract class DateService {
     }
   }
 
+  /// Formats a time of day from the API ("HH:mm", "HH:mm:ss", "yyyy-MM-dd HH:mm:ss" or ISO)
+  /// as "h:mm a" in [locale] ("ar" / "en"). Returns the input unchanged if it is not a time.
+  /// The digits are read by hand: DateFormat.parseStrict fails on web, which left raw "19:00:00" on screen.
+  static String formatTimeOfDay(String? rawTime, String locale) {
+    if (rawTime == null) return '';
+    final clean = rawTime.trim();
+    if (clean.isEmpty) return '';
+    final timePart = clean.split(RegExp(r'[ T]')).last;
+    final match = RegExp(r'^(\d{1,2}):(\d{2})(?::(\d{2}))?').firstMatch(timePart);
+    if (match == null) return clean;
+    final hour = int.parse(match.group(1)!);
+    final minute = int.parse(match.group(2)!);
+    if (hour > 23 || minute > 59) return clean;
+    try {
+      return DateFormat('h:mm a', locale).format(DateTime(2000, 1, 1, hour, minute));
+    } catch (_) {
+      return clean;
+    }
+  }
+
   /// Method to get the current date in a specific format
   static String getCurrentDate({String format = 'dd/MM/yyyy'}) {
     DateTime now = DateTime.now();

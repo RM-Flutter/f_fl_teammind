@@ -412,6 +412,20 @@ class AppConfigService extends ChangeNotifier {
     return;
   }
 
+  /// Re-reads the saved values from storage. On web every tab keeps its own in-memory copy
+  /// of SharedPreferences, so a token saved or removed by another tab is only seen after this.
+  Future<void> reloadFromStorage() async {
+    try {
+      if (_prefs == null) {
+        await init();
+      } else {
+        await _prefs!.reload();
+      }
+    } catch (e) {
+      debugPrint('Failed to reload SharedPreferences: $e');
+    }
+  }
+
   /// remove all local config values
   /// remove all local config values
   Future<bool> resetConfig() async {

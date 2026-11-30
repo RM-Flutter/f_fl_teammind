@@ -15,6 +15,7 @@ import 'app.dart';
 import 'features/assistant/controllers/assistant_controller.dart';
 import 'core/services/fcm_token.service.dart';
 import 'core/services/web_notification_click.dart';
+import 'core/services/web_auth_tab_sync.dart';
 import 'features/more/user_device/controllers/user_device_controller.dart';
 import 'features/overtime_requests/controllers/overtime_requests_controller.dart';
 import 'features/shifts/controllers/shift_change_controller.dart';
@@ -80,6 +81,8 @@ void main() async {
   await CacheHelper.init();
   // Web: open the page of a clicked push notification (no-op on mobile).
   WebNotificationClick.init();
+  // Web: follow login / logout done in another browser tab (no-op on mobile).
+  WebAuthTabSync.init();
   AppConstants.updateFingerprintSecurityFromUsgFingerprintChecks();
   await LocalNotificationService.init();
 

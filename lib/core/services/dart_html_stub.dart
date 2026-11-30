@@ -6,7 +6,11 @@ class HtmlWindow {
   final LocalStorage localStorage = LocalStorage();
   final HtmlNavigator navigator = HtmlNavigator();
   Future<dynamic> fetch(String url) async => null;
-  void open(String url, String name) {}
+  dynamic open(String url, String name) => null;
+}
+
+class Blob {
+  Blob(List<dynamic> blobParts, [String? type]);
 }
 
 class LocalStorage {

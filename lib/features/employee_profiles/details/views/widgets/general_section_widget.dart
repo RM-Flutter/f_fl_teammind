@@ -6,6 +6,7 @@ import 'package:app_test/core/constants/app_strings.dart';
 import 'package:app_test/core/constants/user_consts.dart';
 import 'package:app_test/core/models/settings/user_settings.model.dart';
 import 'package:app_test/core/services/backend_services/api_service/dio_api_service/shared.dart';
+import 'package:app_test/core/services/date_service.dart';
 import 'package:app_test/core/services/localization_service.dart';
 import 'package:app_test/core/utils/app_styles.dart';
 import 'package:app_test/core/widgets/expandable_text_widget.dart';
@@ -25,19 +26,12 @@ class GeneralSectionWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String convertTime(String time24h) {
-      try {
-        final parsed = DateFormat("HH:mm:ss").parseStrict(time24h);
-        return DateFormat("h:mm a", LocalizationService.isArabic(context: context)? "ar" : "en").format(parsed);
-      } catch (e) {
-        try {
-          final parsed = DateFormat("HH:mm").parseStrict(time24h);
-          return DateFormat("h:mm a", LocalizationService.isArabic(context: context)? "ar" : "en").format(parsed);
-        } catch (e2) {
-          return time24h;
-        }
-      }
-    }
+    final bool isArabic = LocalizationService.isArabic(context: context);
+    String convertTime(String time24h) =>
+        DateService.formatTimeOfDay(time24h, isArabic ? "ar" : "en");
+    // "from : to" in 12-hour format, like the app
+    String workHoursRange(String? from, String? to) =>
+        "${from != null ? convertTime(from) : ""} : ${to != null ? convertTime(to) : ""}".toUpperCase();
     var jsonString;
     var us2Cache;
     jsonString = CacheHelper.getString("US2");
@@ -209,8 +203,8 @@ class GeneralSectionWidget extends StatelessWidget {
               ProfileTile(
                 isTitleOnly: false,isList: false,
                 title: AppStrings.workHours.tr().toUpperCase(),
-                trailingTitle: "${(employee!.workingHours!.dailyWorkingHoursStart)!=null ? convertTime(employee!.workingHours!.dailyWorkingHoursStart.toString())
-                    : ""} : ${(employee!.workingHours!.dailyWorkingHoursEnd != null)? convertTime(employee!.workingHours!.dailyWorkingHoursEnd.toString()) : ""}".toUpperCase(),
+                trailingTitle: workHoursRange(employee!.workingHours!.dailyWorkingHoursStart?.toString(),
+                    employee!.workingHours!.dailyWorkingHoursEnd?.toString()),
                 icon: Image.asset("assets/images/new-cale.png", width: 20, height: 20, color:  Color(AppColors.buttons)),
               ),
             if (!isShifts &&
@@ -220,8 +214,8 @@ class GeneralSectionWidget extends StatelessWidget {
               ProfileTile(
                 isTitleOnly: false,isList: false,
                 title: AppStrings.workHours.tr().toUpperCase(),
-                trailingTitle: "${(employee!.workingHours!.dailyWorkingHoursFrom)!=null ? convertTime(employee!.workingHours!.dailyWorkingHoursFrom.toString())
-                    : ""} : ${(employee!.workingHours!.dailyWorkingHoursTo != null)? convertTime(employee!.workingHours!.dailyWorkingHoursTo.toString()) : ""}".toUpperCase(),
+                trailingTitle: workHoursRange(employee!.workingHours!.dailyWorkingHoursFrom?.toString(),
+                    employee!.workingHours!.dailyWorkingHoursTo?.toString()),
                 icon: Image.asset("assets/images/new-cale.png", width: 20, height: 20, color:  Color(AppColors.buttons)),
               ),
             if (effectiveWorkingHoursType.toString().tr() == "ساعات ثابتة" ||
@@ -493,25 +487,8 @@ class ThisWeekShiftsDisplayWidget extends StatelessWidget {
   }
 
   String _formatTime(BuildContext context, String? rawTime) {
-    if (rawTime == null || rawTime.isEmpty) return '';
-    final locale = LocalizationService.isArabic(context: context) ? 'ar' : 'en';
-    final clean = rawTime.trim();
-    try {
-      final parsed = DateTime.parse(clean);
-      return DateFormat('h:mm a', locale).format(parsed);
-    } catch (_) {}
-    final timePart = clean.contains(' ') ? clean.split(' ').last : clean;
-    try {
-      final parsed = DateFormat('HH:mm:ss').parseStrict(timePart);
-      return DateFormat('h:mm a', locale).format(parsed);
-    } catch (_) {
-      try {
-        final parsed = DateFormat('HH:mm').parseStrict(timePart);
-        return DateFormat('h:mm a', locale).format(parsed);
-      } catch (_) {
-        return timePart;
-      }
-    }
+    return DateService.formatTimeOfDay(
+        rawTime, LocalizationService.isArabic(context: context) ? 'ar' : 'en');
   }
 
   @override

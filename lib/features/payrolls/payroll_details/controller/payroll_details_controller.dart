@@ -13,7 +13,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'dart:html' if (dart.library.io) '../../../../../core/services/dart_html_stub.dart' as html;
 
 
@@ -55,21 +54,44 @@ class PayrollDetailsViewModel extends ChangeNotifier {
       final pdfUrl = '${AppConstants.baseUrl}/rm_payroll/v1/payroll/$id/pdf';
 
       if (kIsWeb) {
-        // For web, download directly using dart:html
+        // الويب: نفتح التاب الجديدة فوراً (قبل أي await) عشان المتصفح ميمنعهاش كـ popup،
+        // وبعدين نجيب الملف بالتوكن عن طريق Dio. الـ fetch القديم كان من غير Authorization
+        // فالسيرفر بيرجع JSON 401 بيتحفظ كـ .pdf ويظهر "Failed to load PDF document".
+        final dynamic pdfTab = html.window.open('', '_blank');
         try {
-          // Fetch the PDF file
-          final response = await html.window.fetch(pdfUrl);
-          final blob = await (response as dynamic).blob();
+          final response = await DioHelper.getDataAsBytes(context: context, url: pdfUrl);
+          final bytes = _responseBytes(response.data);
+          if (!_isPdf(bytes)) {
+            try {
+              pdfTab?.close();
+            } catch (_) {}
+            isLoadingPdf = false;
+            AlertsService.error(
+                context: context,
+                message: _serverMessage(bytes) ?? AppStrings.somethingWentWrong.tr(),
+                title: AppStrings.failed.tr());
+            notifyListeners();
+            return;
+          }
+          final blob = html.Blob([bytes], 'application/pdf');
           final blobUrl = html.Url.createObjectUrlFromBlob(blob);
 
-          // Create anchor element to trigger download
+          // فتح في تاب جديدة
+          if (pdfTab != null) {
+            pdfTab.location.href = blobUrl;
+          } else {
+            html.window.open(blobUrl, '_blank');
+          }
+
+          // وتنزيل الملف كمان
           final anchor = html.AnchorElement(href: blobUrl)
             ..download = 'payroll_$id.pdf'
             ..style.display = 'none';
           html.document.body?.append(anchor);
           anchor.click();
           anchor.remove();
-          html.Url.revokeObjectUrl(blobUrl);
+          // التاب الجديدة محتاجة الرابط لحد ما تحمّل، فنلغيه بعد شوية
+          Future.delayed(const Duration(minutes: 1), () => html.Url.revokeObjectUrl(blobUrl));
 
           isLoadingPdf = false;
           AlertsService.success(
@@ -78,28 +100,16 @@ class PayrollDetailsViewModel extends ChangeNotifier {
               title: AppStrings.saved.tr());
           notifyListeners();
         } catch (e) {
-          debugPrint('Error downloading PDF with fetch: $e');
-          // Fallback: open in new tab
+          debugPrint('Error loading payroll PDF on web: $e');
           try {
-            final uri = Uri.parse(pdfUrl);
-            if (await canLaunchUrl(uri)) {
-              await launchUrl(uri, mode: LaunchMode.externalApplication);
-            }
-            isLoadingPdf = false;
-            AlertsService.success(
-                context: context,
-                message: AppStrings.saveSucessFull.tr(),
-                title: AppStrings.saved.tr());
-            notifyListeners();
-          } catch (e2) {
-            debugPrint('Error opening PDF in new tab: $e2');
-            isLoadingPdf = false;
-            AlertsService.error(
-                context: context,
-                message: e2.toString(),
-                title: AppStrings.failed.tr());
-            notifyListeners();
-          }
+            pdfTab?.close();
+          } catch (_) {}
+          isLoadingPdf = false;
+          AlertsService.error(
+              context: context,
+              message: AppErrorReporter.safeMessage(e),
+              title: AppStrings.failed.tr());
+          notifyListeners();
         }
       } else {
         // For mobile, use path_provider
@@ -127,6 +137,31 @@ class PayrollDetailsViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
+  static Uint8List _responseBytes(dynamic data) {
+    if (data is Uint8List) return data;
+    if (data is List<int>) return Uint8List.fromList(data);
+    return Uint8List(0);
+  }
+
+  /// كل ملف PDF بيبدأ بـ "%PDF"
+  static bool _isPdf(Uint8List bytes) =>
+      bytes.length > 4 &&
+      bytes[0] == 0x25 &&
+      bytes[1] == 0x50 &&
+      bytes[2] == 0x44 &&
+      bytes[3] == 0x46;
+
+  /// لو السيرفر رجع JSON بدل الملف، نطلع الرسالة اللي فيه
+  static String? _serverMessage(Uint8List bytes) {
+    try {
+      final decoded = json.decode(utf8.decode(bytes));
+      if (decoded is Map && decoded['message'] != null) {
+        return decoded['message'].toString();
+      }
+    } catch (_) {}
+    return null;
+  }
+
   Future<void> _getPayrollDetailsData(
       {required BuildContext context,
         required String payrollId,
