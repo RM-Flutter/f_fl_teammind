@@ -10,7 +10,7 @@ The home dashboard after login.
 | `data/models/*_request_model.dart` | Models for the team, other-department and all-company request lists |
 | `views/widgets/page_header_widgets/` | App bar with avatar (→ personal profile) and notification bell |
 | `views/widgets/page_body_widgets/` | "My requests" cards (→ request details), a management response sheet for managers (`ManagementResponseViewModal.sendManagerAction`), and the notifications section |
-| `views/widgets/bookmark_list_widget.dart` | Local bookmarks (`BookmarkService`) |
+| `views/widgets/bookmark_list_widget.dart` | Local bookmarks (`BookmarkService`), saved per user and domain |
 | `views/widgets/loading/` | Shimmers |
 
 Manager-only widgets (team, other-department and all-company requests) depend on `US1.is_manager_in` and the related settings.

@@ -178,7 +178,7 @@ class AuthenticationController extends ChangeNotifier {
         AlertsService.error(
             title: AppStrings.failed.tr(),
             context: context,
-            message: 'عفواً، نوع الترخيص (${result.data!['licence_type']}) لا يسمح لك بالدخول من هذه المنصة.');
+            message: (result.message?.isNotEmpty ?? false) ? result.message! : 'licence_denied_desc'.tr());
       } else {
         AlertsService.error(
             title: AppStrings.failed.tr(),

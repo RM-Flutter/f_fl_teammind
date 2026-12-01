@@ -1314,7 +1314,7 @@
   "instance_suspended_title": "Account Suspended",
   "instance_suspended_desc": "Your account has been suspended. Please contact your administrator or renew your subscription to regain access.",
   "licence_denied_title": "Access Not Allowed",
-  "licence_denied_desc": "Your current license does not allow access from this platform. Please use the appropriate version or contact your administrator.",
+  "licence_denied_desc": "Your account license does not allow access from this device. Please use the version included in your license, or contact your administrator.",
   "go_to_domain_selection": "Go to Login",
   "companyProfile": "Company Profile",
   "personalProfile": "Personal Profile",
@@ -1788,5 +1788,9 @@
   "bluetooth_device_by": "Device by",
   "level": "Level",
   "teamleader": "Team Leader",
-  "both": "Manager & Team Leader"
+  "both": "Manager & Team Leader",
+  "payrollStatusPaid": "Paid",
+  "payrollStatusApproved": "Approved",
+  "payrollStatusNotApproved": "Not approved",
+  "payrollStatusDraft": "Draft"
 }

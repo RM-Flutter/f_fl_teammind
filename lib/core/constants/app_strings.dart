@@ -394,6 +394,10 @@ abstract class AppStrings {
   static const date = "date";
   static const basicSalary = "basicSalary";
   static const payrolls = "payrolls";
+  static const payrollStatusPaid = "payrollStatusPaid";
+  static const payrollStatusApproved = "payrollStatusApproved";
+  static const payrollStatusNotApproved = "payrollStatusNotApproved";
+  static const payrollStatusDraft = "payrollStatusDraft";
   static const noExistingPayrolls = "noExistingPayrolls";
   static const additions = "additions";
   static const viewPayrolls = "viewPayrolls";

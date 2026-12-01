@@ -1312,7 +1312,7 @@
   "instance_suspended_title": "الحساب موقوف",
   "instance_suspended_desc": "تم إيقاف حسابك. يرجى التواصل مع المسؤول أو تجديد اشتراكك لاستعادة الوصول.",
   "licence_denied_title": "الوصول غير مسموح",
-  "licence_denied_desc": "عفواً، هذا المستخدم ليس لديه بروفايل متاح للوصول من التطبيق. يرجى مراجعة المسؤول.",
+  "licence_denied_desc": "ترخيص حسابك لا يسمح بالدخول من هذا الجهاز. يرجى استخدام النسخة المتاحة في ترخيصك، أو التواصل مع مسؤول النظام.",
   "go_to_domain_selection": "الذهاب لصفحة الدخول",
   "companyProfile": "ملف الشركة",
   "personalProfile": "الملف الشخصي",
@@ -1786,5 +1786,9 @@
   "bluetooth_device_by": "جهاز من",
   "level": "المستوى",
   "teamleader": "قائد الفريق",
-  "both": "المدير وقائد الفريق"
+  "both": "المدير وقائد الفريق",
+  "payrollStatusPaid": "مدفوع",
+  "payrollStatusApproved": "موافق عليه",
+  "payrollStatusNotApproved": "غير موافق عليه",
+  "payrollStatusDraft": "مسودة"
 }

@@ -4,14 +4,32 @@ import 'package:uuid/uuid.dart';
 
 import '../models/book_mark_model.dart';
 import 'backend_services/api_service/dio_api_service/shared.dart';
+import 'domain_selection_service.dart';
 
 class BookmarkService {
-  static const String _bookmarksCacheKey = "saved_bookmarks";
+  /// Key of the old list that was shared by every account on the device.
+  static const String _sharedCacheKey = "saved_bookmarks";
   static const _uuid = Uuid();
+
+  /// The bookmarks belong to the logged in user on the connected domain; null while no user is loaded.
+  static String? get _bookmarksCacheKey {
+    try {
+      final userSettings = CacheHelper.getString("US1");
+      final userId = userSettings.isEmpty ? null : jsonDecode(userSettings)?['user_id'];
+      return userId == null ? null : "${_sharedCacheKey}_${DomainSelectionService.currentCleanDomain}_$userId";
+    } catch (e) {
+      debugPrint('Error reading the bookmarks user: $e');
+      return null;
+    }
+  }
 
   /// Get all bookmarks
   static List<BookmarkModel> getAllBookmarks() {
-    final bookmarksJson = CacheHelper.getString(_bookmarksCacheKey);
+    final cacheKey = _bookmarksCacheKey;
+    if (cacheKey == null) return [];
+    // The owner of the old shared list is unknown, so it is dropped
+    CacheHelper.deleteData(key: _sharedCacheKey);
+    final bookmarksJson = CacheHelper.getString(cacheKey);
     if (bookmarksJson.isEmpty) {
       return [];
     }
@@ -30,6 +48,8 @@ class BookmarkService {
   /// Save bookmark
   static Future<bool> saveBookmark(BookmarkModel bookmark) async {
     try {
+      final cacheKey = _bookmarksCacheKey;
+      if (cacheKey == null) return false;
       final bookmarks = getAllBookmarks();
 
       // Check if bookmark with same route and state already exists
@@ -47,7 +67,7 @@ class BookmarkService {
       }
 
       final bookmarksJson = jsonEncode(bookmarks.map((b) => b.toJson()).toList());
-      await CacheHelper.setString(key: _bookmarksCacheKey, value: bookmarksJson);
+      await CacheHelper.setString(key: cacheKey, value: bookmarksJson);
       return true;
     } catch (e) {
       debugPrint('Error saving bookmark: $e');
@@ -58,11 +78,13 @@ class BookmarkService {
   /// Delete bookmark
   static Future<bool> deleteBookmark(String bookmarkId) async {
     try {
+      final cacheKey = _bookmarksCacheKey;
+      if (cacheKey == null) return false;
       final bookmarks = getAllBookmarks();
       bookmarks.removeWhere((b) => b.id == bookmarkId);
 
       final bookmarksJson = jsonEncode(bookmarks.map((b) => b.toJson()).toList());
-      await CacheHelper.setString(key: _bookmarksCacheKey, value: bookmarksJson);
+      await CacheHelper.setString(key: cacheKey, value: bookmarksJson);
       return true;
     } catch (e) {
       debugPrint('Error deleting bookmark: $e');

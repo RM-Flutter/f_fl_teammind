@@ -8,6 +8,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../shared/repos/payroll_service.dart';
+import 'payroll_status_badge.dart';
 import 'package:app_test/core/constants/app_design.dart';
 
 class PayrollListItemWidget extends StatelessWidget {
@@ -59,6 +60,10 @@ class PayrollListItemWidget extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (payroll.status?.key != null) ...[
+                  gapW8,
+                  PayrollStatusBadge(status: payroll.status!),
+                ],
                 gapW8,
                 Container(
                   height: AppSizes.s28,
