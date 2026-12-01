@@ -122,30 +122,36 @@ class _FaqTileState extends State<FaqTile> {
             ),
           ],
         ),
-        child: ExpansionTile(
-          tilePadding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          title: Text(
-            widget.item.question??"",
-            style: AppStyles.darkContent(context).copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          iconColor: Colors.grey,
-          collapsedIconColor: Colors.grey,
-          childrenPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          expandedCrossAxisAlignment: CrossAxisAlignment.start,
-          expandedAlignment: Alignment.centerLeft,
-          collapsedBackgroundColor: Colors.transparent,
-          children: [
-            Text(
-              widget.item.answer ?? "",
-              style: AppStyles.greyContent(context).copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
+        // ListTile paints its ink on the nearest Material, which the colored Container would hide.
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          clipBehavior: Clip.antiAlias,
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            title: Text(
+              widget.item.question??"",
+              style: AppStyles.darkContent(context).copyWith(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
               ),
             ),
-          ],
+            iconColor: Colors.grey,
+            collapsedIconColor: Colors.grey,
+            childrenPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            expandedAlignment: Alignment.centerLeft,
+            collapsedBackgroundColor: Colors.transparent,
+            children: [
+              Text(
+                widget.item.answer ?? "",
+                style: AppStyles.greyContent(context).copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
