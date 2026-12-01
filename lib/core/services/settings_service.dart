@@ -93,7 +93,9 @@ abstract class AppSettingsService {
 
   /// method to initialize the general settings and check if there is updates or not.
   /// setting type [general_settings] || [user_settings] || [user2_settings]
-  static updateToken(context, token)async{
+  /// Confirms the new token. Returns false when the server refused it, so the current token must stay.
+  static Future<bool> updateToken(context, token)async{
+    bool confirmed = true;
     await DioHelper.postData(
         url: "/rm_users/v1/devices/update_token",
         context: context,
@@ -103,6 +105,7 @@ abstract class AppSettingsService {
         }
     ).then((value){
       print(value.data['message']);
+      confirmed = value.data['status'] == true;
       if(value.data['status'] == true){
         if(value.data['update_url'] != null){
           print("THE UPDATE URL IS CHANGES");
@@ -111,9 +114,11 @@ abstract class AppSettingsService {
       }
     }).catchError((error){
       if (error is DioError) {
+        if (error.response != null) confirmed = false;
         print(error.response?.data['message'] ?? 'something_went_wrong'.tr());
       }
     });
+    return confirmed;
   }
 
 
@@ -270,8 +275,9 @@ abstract class AppSettingsService {
       CacheHelper.setString(key: "update_url", value: result.data!['update_url'] ?? "" );
       if(result.data!['token'] != null){
         if(appConfigServiceProvider.token.isNotEmpty && appConfigServiceProvider.token != result.data!['token']){
-          await updateToken(context, result.data!['token']);
-          appConfigServiceProvider.setAuthenticationStatusWithToken(isLogin: true, token: result.data!['token']);
+          if (await updateToken(context, result.data!['token'])) {
+            await appConfigServiceProvider.setAuthenticationStatusWithToken(isLogin: true, token: result.data!['token']);
+          }
         }
       }
       if((need == null || need.contains('user_settings')) && result.data!['user_settings'] != null && result.data!['user_settings']['status']  != false && CacheHelper.getString("US1") != null && CacheHelper.getString("US1") != ""){

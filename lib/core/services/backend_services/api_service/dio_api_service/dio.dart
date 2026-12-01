@@ -150,6 +150,8 @@ class DioHelper{
       final appConfigService = Provider.of<AppConfigService>(ctx, listen: false);
       // Web: another tab may have logged in again and saved a new token. Only log out when the
       // token that got the 401 is still the saved one; otherwise the next requests use the new token.
+      // The other tab saves its new token a moment after the server accepts it, so give it time first.
+      if (kIsWeb) await Future.delayed(const Duration(seconds: 2));
       await appConfigService.reloadFromStorage();
       final savedToken = appConfigService.token.trim();
       if (savedToken.isNotEmpty && savedToken != 'null' && savedToken != token) {
